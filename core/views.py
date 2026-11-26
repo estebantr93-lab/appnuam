@@ -73,8 +73,3 @@ def inicio(request):
     if request.user.rol == ADMINISTRADOR:
         return redirect("core:usuarios")
     return redirect("calificaciones:mantenedor")
-
-
-def usuarios(request):
-    from django.http import HttpResponse
-    return HttpResponse("Usuarios")

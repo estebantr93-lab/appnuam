@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block titulo %}Log de auditoría · nuam{% endblock %}
+{% block contenido %}
+<h1 class="h3 titulo-pagina mb-1">Log de auditoría</h1>
+<p class="subtitulo">Ingresos, modificaciones, eliminaciones, cargas y accesos denegados de {{ user.corredor }}, con el valor anterior y el nuevo.</p>
+
+<form method="get" class="tarjeta mb-3" aria-label="Filtros del log">
+  <div class="row g-3 align-items-end">
+    <div class="col-12 col-sm-6 col-lg-2">
+      <label for="id_desde" class="form-label">Desde</label>
+      <input type="date" name="desde" id="id_desde" class="form-control" value="{{ filtros.desde.value|default_if_none:'' }}">
+    </div>
+    <div class="col-12 col-sm-6 col-lg-2">
+      <label for="id_hasta" class="form-label">Hasta</label>
+      <input type="date" name="hasta" id="id_hasta" class="form-control {% if filtros.hasta.errors %}is-invalid{% endif %}" value="{{ filtros.hasta.value|default_if_none:'' }}">
+      {% for e in filtros.hasta.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <label for="id_usuario" class="form-label">Usuario</label>
+      <select name="usuario" id="id_usuario" class="form-select">
+        <option value="">Todos</option>
+        {% for u in filtros.fields.usuario.queryset %}
+          <option value="{{ u.pk }}" {% if filtros.usuario.value|stringformat:"s" == u.pk|stringformat:"s" %}selected{% endif %}>{{ u.nombre_usuario }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <label for="id_accion" class="form-label">Acción</label>
+      <select name="accion" id="id_accion" class="form-select">
+        {% for valor, texto in filtros.fields.accion.choices %}
+          <option value="{{ valor }}" {% if filtros.accion.value == valor %}selected{% endif %}>{{ texto }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-lg-2 d-flex gap-2">
+      <button type="submit" class="btn btn-nuam flex-fill">Buscar</button>
+      <a href="{% url 'auditoria:log' %}" class="btn btn-outline-secondary flex-fill">Limpiar</a>
+    </div>
+  </div>
+</form>
+
+{% if pagina.object_list %}
+<div class="table-responsive tarjeta p-0">
+  <table class="table table-sm align-middle mb-0">
+    <thead class="table-light">
+      <tr><th scope="col">Fecha</th><th scope="col">Usuario</th><th scope="col">Acción</th><th scope="col">Forma</th><th scope="col">Llave</th><th scope="col">Detalle</th></tr>
+    </thead>
+    <tbody>
+      {% for e in pagina.object_list %}
+      <tr>
+        <td class="text-nowrap">{{ e.fecha_hora|date:"d-m-Y H:i:s" }}</td>
+        <td>{{ e.usuario.nombre_usuario }}</td>
+        <td>{{ e.get_accion_display }}</td>
+        <td>{{ e.get_forma_display }}{% if e.carga_id %} · carga {{ e.carga_id }}{% endif %}</td>
+        <td class="font-monospace small">{{ e.llave_registro }}</td>
+        <td>
+          {% if e.anterior_texto or e.nuevo_texto %}
+          <button class="btn btn-sm btn-outline-nuam" type="button" data-bs-toggle="collapse" data-bs-target="#detalle{{ e.id }}"
+                  aria-expanded="false" aria-controls="detalle{{ e.id }}">Ver antes y después</button>
+          {% else %}—{% endif %}
+        </td>
+      </tr>
+      {% if e.anterior_texto or e.nuevo_texto %}
+      <tr class="collapse" id="detalle{{ e.id }}">
+        <td colspan="6">
+          <div class="row g-2">
+            <div class="col-12 col-md-6"><div class="small fw-semibold">Valor anterior</div><pre class="small bg-light p-2 rounded mb-0" style="max-height: 18rem;">{{ e.anterior_texto|default:"—" }}</pre></div>
+            <div class="col-12 col-md-6"><div class="small fw-semibold">Valor nuevo</div><pre class="small bg-light p-2 rounded mb-0" style="max-height: 18rem;">{{ e.nuevo_texto|default:"—" }}</pre></div>
+          </div>
+        </td>
+      </tr>
+      {% endif %}
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if pagina.has_other_pages %}
+<nav aria-label="Paginación" class="mt-2">
+  <ul class="pagination pagination-sm">
+    {% if pagina.has_previous %}<li class="page-item"><a class="page-link" href="?{{ parametros }}{% if parametros %}&{% endif %}pagina={{ pagina.previous_page_number }}">Anterior</a></li>{% endif %}
+    <li class="page-item disabled"><span class="page-link">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span></li>
+    {% if pagina.has_next %}<li class="page-item"><a class="page-link" href="?{{ parametros }}{% if parametros %}&{% endif %}pagina={{ pagina.next_page_number }}">Siguiente</a></li>{% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% else %}
+<div class="tarjeta text-center text-secondary" role="status">No se encontraron registros para los filtros seleccionados</div>
+{% endif %}
+{% endblock %}
