@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load formato_cl %}
+{% block titulo %}Vista previa de la carga · nuam{% endblock %}
+{% block contenido %}
+<div class="mx-auto" style="max-width: 62rem;">
+  <a href="{% url 'carga_masiva:subir' %}" class="small text-decoration-none">&larr; Volver a carga masiva</a>
+  <h1 class="h3 titulo-pagina mt-1 mb-1">Carga masiva · vista previa</h1>
+  <p class="subtitulo">{{ carga.nombre_archivo }} · {{ carga.get_tipo_display }} · subido el {{ carga.fecha_hora|date:"d-m-Y H:i" }} por {{ carga.usuario }}</p>
+
+  <div class="row g-3 mb-3">
+    <div class="col-12 col-md-4"><div class="tarjeta tarjeta-numero h-100"><div class="small text-secondary">Filas leídas</div><div class="numero">{{ leidas|miles_cl }}</div></div></div>
+    <div class="col-12 col-md-4"><div class="tarjeta tarjeta-numero tarjeta-validas h-100"><div class="small texto-ok">Válidas</div><div class="numero">{{ validas|miles_cl }}</div><div class="small text-secondary">{{ nuevas|miles_cl }} nuevas · {{ actualizan|miles_cl }} actualizan</div></div></div>
+    <div class="col-12 col-md-4"><div class="tarjeta tarjeta-numero tarjeta-errores h-100"><div class="small texto-error">Con error</div><div class="numero">{{ con_error|miles_cl }}</div></div></div>
+  </div>
+
+  <div class="tarjeta p-0 mb-3">
+    <div class="d-flex justify-content-between align-items-center px-3 py-2">
+      <h2 class="h6 mb-0">Vista previa</h2>
+      <span class="badge {% if carga.estado == 'LISTA' or carga.estado == 'GRABADA' %}text-bg-success{% elif carga.estado == 'CON_ERRORES' or carga.estado == 'REVERTIDA' %}text-bg-danger{% else %}text-bg-secondary{% endif %}">Estado: {{ carga.get_estado_display }}</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th scope="col">Fila</th><th scope="col">Instrumento</th><th scope="col" class="text-end">Secuencia</th>
+            <th scope="col" class="text-end">Factor 8</th><th scope="col" class="text-end">Factor 9</th>
+            <th scope="col" class="text-end">Suma 8 a 19</th><th scope="col">Resultado</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for fila in filas %}
+          {% with o=fila.datos.original c=fila.datos.calculo %}
+          <tr class="{% if not fila.valida %}fila-error{% endif %}">
+            <td>{{ fila.numero_fila }}</td>
+            <td class="fw-semibold">{{ o.instrumento|default:"—" }}</td>
+            <td class="text-end">{{ o.secuencia|default:"—" }}</td>
+            <td class="text-end">{% if c.factor_08 %}{{ c.factor_08|decimal_cl }}{% else %}—{% endif %}</td>
+            <td class="text-end">{% if c.factor_09 %}{{ c.factor_09|decimal_cl }}{% else %}—{% endif %}</td>
+            <td class="text-end">{% if c.suma_8_19 %}{{ c.suma_8_19|decimal_cl }}{% else %}—{% endif %}</td>
+            <td class="{% if fila.valida %}texto-ok{% else %}texto-error{% endif %}">
+              {% if fila.valida %}Válida · {{ c.accion }}{% else %}{{ fila.motivo_error }}{% endif %}
+            </td>
+          </tr>
+          {% endwith %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+    <p class="small text-secondary mb-0">
+      {% if carga.estado == "GRABADA" %}Carga grabada: {{ carga.insertadas }} nuevas y {{ carga.actualizadas }} actualizadas.
+      {% elif con_error %}Corrija {% if con_error == 1 %}la fila{% else %}las {{ con_error }} filas{% endif %} en su archivo y haga una carga nueva. {{ mensaje_todo_o_nada }}.
+      {% elif carga.estado == "LISTA" %}Todas las filas son válidas. Al grabar se crean o actualizan las calificaciones de su corredor con origen Archivo.
+      {% endif %}
+    </p>
+    {% if carga.estado == "LISTA" or carga.estado == "CON_ERRORES" %}
+    <div class="d-flex gap-2">
+      <form method="post" action="{% url 'carga_masiva:cancelar' carga.id %}">{% csrf_token %}
+        <button type="submit" class="btn btn-outline-secondary">Cancelar</button></form>
+      <form method="post" action="{% url 'carga_masiva:grabar' carga.id %}">{% csrf_token %}
+        <button type="submit" class="btn btn-nuam" {% if not puede_grabar %}disabled aria-disabled="true"{% endif %}>Grabar</button></form>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

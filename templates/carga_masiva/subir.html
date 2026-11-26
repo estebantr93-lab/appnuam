@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Carga masiva · nuam{% endblock %}
+{% block contenido %}
+<div class="mx-auto" style="max-width: 62rem;">
+  <h1 class="h3 titulo-pagina mb-1">Carga masiva</h1>
+  <p class="subtitulo">Nada se graba hasta que el archivo completo sea válido y usted confirme.</p>
+
+  {% if rechazo %}
+    <div class="alert alert-danger" role="alert"><strong>Archivo rechazado.</strong> {{ rechazo }}</div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" class="tarjeta mb-4" novalidate>
+    {% csrf_token %}
+    <div class="row g-3 align-items-end">
+      <fieldset class="col-12 col-md-3">
+        <legend class="form-label fs-6 mb-2">Tipo de carga</legend>
+        {% for opcion in form.tipo %}
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="{{ opcion.data.name }}" id="{{ opcion.id_for_label }}"
+                   value="{{ opcion.data.value }}" {% if opcion.data.selected %}checked{% endif %}>
+            <label class="form-check-label" for="{{ opcion.id_for_label }}">{{ opcion.choice_label }}</label>
+          </div>
+        {% endfor %}
+        {% for e in form.tipo.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+      </fieldset>
+      <div class="col-12 col-md-7">
+        <label for="{{ form.archivo.id_for_label }}" class="form-label">{{ form.archivo.label }}</label>
+        <input type="file" name="archivo" id="{{ form.archivo.id_for_label }}" accept=".csv,text/csv"
+               class="form-control {% if form.archivo.errors %}is-invalid{% endif %}" required aria-describedby="ayudaFormato">
+        {% for e in form.archivo.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+        <a class="small d-inline-block mt-1" href="{% static 'datos/carga_valida_montos_nuam.csv' %}" download>Descargar archivo de ejemplo</a>
+      </div>
+      <div class="col-12 col-md-2 d-grid">
+        <button type="submit" class="btn btn-nuam">Validar</button>
+      </div>
+    </div>
+    <ul id="ayudaFormato" class="small text-secondary mt-3 mb-0 ps-3">
+      <li>CSV en UTF-8 con separador «;» y el encabezado del archivo de ejemplo (39 columnas, en el mismo orden).</li>
+      <li>Mercado ACN, CFI o FM; fecha DD-MM-AAAA; secuencia mayor a 10.000; columnas c8 a c37 sin separador de miles y con 0 si no hay valor.</li>
+      <li>Si una sola fila tiene error no se graba nada: se corrige el archivo y se sube de nuevo. Máximo 10 MB y 5.000 filas.</li>
+    </ul>
+  </form>
+
+  {% if recientes %}
+  <h2 class="h5">Cargas recientes de su corredor</h2>
+  <div class="table-responsive tarjeta p-0">
+    <table class="table table-sm align-middle mb-0">
+      <thead class="table-light"><tr><th scope="col">Fecha</th><th scope="col">Archivo</th><th scope="col">Tipo</th><th scope="col">Usuario</th><th scope="col">Estado</th><th scope="col" class="text-end">Nuevas</th><th scope="col" class="text-end">Actualizadas</th></tr></thead>
+      <tbody>
+        {% for c in recientes %}
+        <tr>
+          <td class="text-nowrap">{{ c.fecha_hora|date:"d-m-Y H:i" }}</td>
+          <td>{% if c.estado != "RECHAZADA" %}<a href="{% url 'carga_masiva:vista_previa' c.id %}">{{ c.nombre_archivo }}</a>{% else %}{{ c.nombre_archivo }}{% endif %}</td>
+          <td>{{ c.get_tipo_display }}</td>
+          <td>{{ c.usuario }}</td>
+          <td>{{ c.get_estado_display }}</td>
+          <td class="text-end">{{ c.insertadas }}</td>
+          <td class="text-end">{{ c.actualizadas }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

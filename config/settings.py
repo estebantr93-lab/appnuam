@@ -149,7 +149,8 @@ USE_TZ = True
 # Archivos estáticos y archivos subidos (CSV de carga masiva)
 # ---------------------------------------------------------------------------
 STATIC_URL = "static/"
-STATICFILES_DIRS = [BASE_DIR / "static"]
+# docs/datos se publica en /static/datos/ para descargar el archivo de ejemplo de la carga masiva.
+STATICFILES_DIRS = [BASE_DIR / "static", ("datos", BASE_DIR / "docs" / "datos")]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_ROOT = BASE_DIR / "media"
 MEDIA_URL = "media/"
