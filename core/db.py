@@ -7,6 +7,9 @@ from contextlib import contextmanager
 
 from django.conf import settings
 from django.db import connections
+from psycopg import sql as psql
+
+ROLES_APLICACION = ("app_mantenedor", "app_bolsa_sim")
 
 
 @contextmanager
@@ -25,3 +28,21 @@ def conexion_admin(alias="default"):
     finally:
         conexion.close()
         datos["USER"], datos["PASSWORD"] = anterior
+
+
+def sql_roles_desde_env(conexion_psycopg):
+    """Crea los roles si no existen (idempotente) y les asigna la contraseña definida en .env."""
+    sentencias = []
+    for rol in ROLES_APLICACION:
+        sentencias.append(
+            "DO $$ BEGIN "
+            f"IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '{rol}') THEN "
+            f"CREATE ROLE {rol} LOGIN NOBYPASSRLS; "
+            "END IF; END $$;"
+        )
+        sentencias.append(
+            psql.SQL("ALTER ROLE {} LOGIN NOBYPASSRLS PASSWORD {};")
+            .format(psql.Identifier(rol), psql.Literal(settings.DB_ROLES[rol]))
+            .as_string(conexion_psycopg)
+        )
+    return "\n".join(sentencias)

@@ -1,0 +1,10 @@
+.env
+.venv/
+venv/
+.git/
+.github/
+media/
+logs/
+staticfiles/
+**/__pycache__/
+*.pyc

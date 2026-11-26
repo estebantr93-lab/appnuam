@@ -114,7 +114,8 @@ docker compose up --build
 ```
 
 Levanta la base y la aplicación (gunicorn, `DEBUG=False`), aplica las migraciones y carga los datos
-de prueba al iniciar. Abra http://127.0.0.1:8000.
+de prueba al iniciar. Abra http://127.0.0.1:8000. Si el puerto 8000 está ocupado, defina `APP_PORT`
+en `.env`. Para detener todo: `docker compose down` (agregue `-v` para borrar también los datos).
 
 ### Sin Docker
 
@@ -141,6 +142,7 @@ Luego siga desde el paso 6.
 | `DB_APP_USER`, `DB_APP_PASSWORD` | Rol `app_mantenedor`, con el que trabaja la aplicación (sujeto a RLS). |
 | `DB_BOLSA_USER`, `DB_BOLSA_PASSWORD` | Rol `app_bolsa_sim`, del simulador de la Bolsa. |
 | `SEED_PASSWORD` | Contraseña de todos los usuarios de prueba. |
+| `APP_PORT` | (Opcional) Puerto de la aplicación con `docker compose up`; por defecto 8000. |
 
 `.env` nunca se sube al repositorio (está en `.gitignore`). `.env.example` no tiene secretos.
 
@@ -182,10 +184,22 @@ se ejecutan con el rol `app_mantenedor`, así que el RLS se prueba igual que en 
 Pruebas del esquema (P1 a P15), sobre una base vacía:
 
 ```bash
-psql -h 127.0.0.1 -U nuam_admin -c "CREATE DATABASE nuam_esquema"
+psql -h 127.0.0.1 -U nuam_admin -d postgres -c "CREATE DATABASE nuam_esquema"
 psql -h 127.0.0.1 -U nuam_admin -d nuam_esquema -f db/nuam_esquema_bd.sql
 psql -h 127.0.0.1 -U nuam_admin -d nuam_esquema -f db/nuam_pruebas_bd.sql
 ```
+
+Si ya ejecutó `migrate`, el esquema avisa `role "app_mantenedor" already exists`: es esperable (los
+roles son del servidor, no de la base) y no afecta las pruebas. Con Docker, sin `psql` instalado:
+
+```bash
+docker compose exec -T db psql -U nuam_admin -d postgres -c "CREATE DATABASE nuam_esquema"
+docker compose exec -T db psql -U nuam_admin -d nuam_esquema < db/nuam_esquema_bd.sql
+docker compose exec -T db psql -U nuam_admin -d nuam_esquema < db/nuam_pruebas_bd.sql
+```
+
+Cada push y pull request ejecuta en GitHub Actions (`.github/workflows/pruebas.yml`) el `migrate`,
+las pruebas del esquema y `python manage.py test` sobre PostgreSQL 16.
 
 La matriz con todos los casos y sus resultados está en `docs/matriz_pruebas.md`.
 
@@ -202,6 +216,14 @@ db/                  nuam_esquema_bd.sql (fuente de verdad) y nuam_pruebas_bd.sq
 docs/                tablas, HDU, prototipo, CSV de prueba y matriz de pruebas
 tests_integracion/   pruebas de integración de punta a punta
 ```
+
+## Logs
+
+- **Log de auditoría** (tabla `registro_log`): cada ingreso, modificación, eliminación, carga y acceso
+  denegado, con el valor anterior y el nuevo. Lo consulta el Supervisor en la pantalla «Log».
+- **Logs técnicos** (`logs/app.log`, con rotación): errores del servidor. Ante un error 500 el usuario
+  solo ve una página genérica con un código de incidente; la traza queda en el archivo con ese código.
+  Nunca se guardan contraseñas ni datos de sesión.
 
 ## Solución de problemas
 

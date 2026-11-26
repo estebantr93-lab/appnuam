@@ -8,28 +8,10 @@ import re
 
 from django.conf import settings
 from django.db import migrations
-from psycopg import sql as psql
+
+from core.db import sql_roles_desde_env
 
 ARCHIVO_ESQUEMA = settings.BASE_DIR / "db" / "nuam_esquema_bd.sql"
-ROLES = ("app_mantenedor", "app_bolsa_sim")
-
-
-def _roles_idempotentes(conexion_psycopg):
-    sentencias = []
-    for rol in ROLES:
-        sentencias.append(
-            "DO $$ BEGIN "
-            f"IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '{rol}') THEN "
-            f"CREATE ROLE {rol} LOGIN NOBYPASSRLS; "
-            "END IF; END $$;"
-        )
-        clave = settings.DB_ROLES[rol]
-        sentencias.append(
-            psql.SQL("ALTER ROLE {} LOGIN NOBYPASSRLS PASSWORD {};")
-            .format(psql.Identifier(rol), psql.Literal(clave))
-            .as_string(conexion_psycopg)
-        )
-    return "\n".join(sentencias)
 
 
 def aplicar_esquema(apps, schema_editor):
@@ -38,7 +20,7 @@ def aplicar_esquema(apps, schema_editor):
     # Los CREATE ROLE del archivo se reemplazan por la versión idempotente.
     esquema = re.sub(r"^CREATE ROLE [^;]*;\s*$", "", esquema, flags=re.MULTILINE)
     with conexion.cursor() as cursor:
-        cursor.execute(_roles_idempotentes(conexion.connection))
+        cursor.execute(sql_roles_desde_env(conexion.connection))
         cursor.execute("GRANT USAGE ON SCHEMA public TO app_mantenedor, app_bolsa_sim;")
         cursor.execute(esquema)
         cursor.execute(

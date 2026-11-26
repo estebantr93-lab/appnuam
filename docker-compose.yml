@@ -1,3 +1,5 @@
+# docker compose up -d db      → solo PostgreSQL 16 (para desarrollar con runserver)
+# docker compose up --build    → base de datos y aplicación (gunicorn, DEBUG=False)
 services:
   db:
     image: postgres:16
@@ -15,5 +17,24 @@ services:
       timeout: 5s
       retries: 10
 
+  app:
+    build: .
+    env_file: .env
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DJANGO_DEBUG: "False"
+      CARGAR_DATOS_PRUEBA: "1"
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - archivos_carga:/app/media
+      - logs_app:/app/logs
+
 volumes:
   datos_pg:
+  archivos_carga:
+  logs_app:

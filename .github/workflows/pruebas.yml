@@ -1,0 +1,76 @@
+name: Pruebas
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: nuam
+          POSTGRES_USER: nuam_admin
+          POSTGRES_PASSWORD: admin_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U nuam_admin -d nuam"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DJANGO_SECRET_KEY: clave-solo-para-ci
+      DJANGO_DEBUG: "True"
+      DB_NAME: nuam
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+      DB_ADMIN_USER: nuam_admin
+      DB_ADMIN_PASSWORD: admin_ci
+      DB_APP_USER: app_mantenedor
+      DB_APP_PASSWORD: app_ci
+      DB_BOLSA_USER: app_bolsa_sim
+      DB_BOLSA_PASSWORD: bolsa_ci
+      SEED_PASSWORD: clave_ci
+      PGPASSWORD: admin_ci
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Revisar la configuración de Django
+        run: python manage.py check
+
+      - name: Crear las tablas (migrate)
+        run: python manage.py migrate
+
+      - name: Cargar los datos de prueba
+        run: python manage.py cargar_datos_prueba
+
+      - name: Pruebas del esquema (P1 a P14)
+        run: |
+          psql -h 127.0.0.1 -U nuam_admin -d postgres -c "CREATE DATABASE nuam_esquema"
+          psql -h 127.0.0.1 -U nuam_admin -d nuam_esquema -f db/nuam_esquema_bd.sql
+          psql -h 127.0.0.1 -U nuam_admin -d nuam_esquema -f db/nuam_pruebas_bd.sql 2>&1 | tee resultado_esquema.txt
+          # Cada línea es un resultado esperado del archivo de pruebas.
+          grep -q "UPDATE 0" resultado_esquema.txt                                   # P3
+          grep -q 'check constraint "ck_suma_factores_8_19"' resultado_esquema.txt   # P5
+          grep -q 'check constraint "calificacion_factor_20_check"' resultado_esquema.txt  # P6
+          grep -q "row-level security policy" resultado_esquema.txt                  # P7 y P13
+          test "$(grep -c 'permission denied for table registro_log' resultado_esquema.txt)" -eq 2  # P9
+          test "$(grep -c 'ck_usuario_corredor' resultado_esquema.txt)" -eq 2        # P12
+          echo "Pruebas del esquema: resultados esperados"
+
+      - name: Pruebas automáticas
+        run: python manage.py test --verbosity 2
