@@ -1,0 +1,10 @@
+<a href="{% url 'calificaciones:mantenedor' %}" class="small text-decoration-none">&larr; Volver al mantenedor</a>
+<h1 class="h3 titulo-pagina mt-1">{% if modo == "modificar" %}Modificar calificación{% else %}Nueva calificación{% endif %}</h1>
+<ol class="pasos my-3" aria-label="Pasos del ingreso">
+  <li class="{% if paso == 1 %}actual{% elif paso > 1 %}hecho{% endif %}" {% if paso == 1 %}aria-current="step"{% endif %}>1 · Datos básicos</li>
+  <li class="{% if paso == 2 %}actual{% elif paso > 2 %}hecho{% endif %}" {% if paso == 2 %}aria-current="step"{% endif %}>2 · Montos y cálculo</li>
+  <li class="{% if paso == 3 %}actual{% endif %}" {% if paso == 3 %}aria-current="step"{% endif %}>3 · Revisar y grabar</li>
+</ol>
+{% if modo == "modificar" and es_bolsa %}
+<div class="alert alert-warning small" role="status">Esta calificación es de la Bolsa. Al grabar se creará una copia de su corredor; la calificación de la Bolsa no cambia.</div>
+{% endif %}

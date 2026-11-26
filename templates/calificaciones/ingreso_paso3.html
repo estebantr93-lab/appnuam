@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load formato_cl %}
+{% block titulo %}Ingreso · Paso 3 · nuam{% endblock %}
+{% block contenido %}
+<div class="mx-auto" style="max-width: 60rem;">
+  {% include "calificaciones/_encabezado_ingreso.html" %}
+  <form method="post" class="tarjeta" novalidate id="formPaso3">
+    {% csrf_token %}
+    <h2 class="h5 mb-3">Revisar y grabar</h2>
+
+    <div class="row g-3 mb-3 dato-resumen">
+      <div class="col-6 col-md-3"><div class="etiqueta">Mercado</div><div class="valor">{{ resumen.mercado }}</div></div>
+      <div class="col-6 col-md-3"><div class="etiqueta">Instrumento</div><div class="valor">{{ resumen.instrumento }}</div></div>
+      <div class="col-6 col-md-3"><div class="etiqueta">Ejercicio · Secuencia</div><div class="valor">{{ resumen.ejercicio }} · {{ resumen.secuencia|miles_cl }}</div></div>
+      <div class="col-6 col-md-3"><div class="etiqueta">Fecha de pago</div><div class="valor">{{ resumen.fecha_pago }}</div></div>
+    </div>
+
+    <div class="row g-2 mb-3">
+      {% for n, valor in destacados|slice:":7" %}
+        <div class="col-6 col-md-3"><div class="caja-factor"><div class="small text-secondary">Factor {{ n }}</div><div class="fw-semibold">{{ valor|decimal_cl }}</div></div></div>
+      {% endfor %}
+      <div class="col-6 col-md-3">
+        <div class="caja-factor {% if suma_supera %}suma-error{% else %}suma-ok{% endif %}" role="status" aria-live="polite">
+          <div class="small">Suma 8 a 19</div><div class="fw-semibold" id="sumaTexto">{{ suma|decimal_cl }}</div>
+        </div>
+      </div>
+    </div>
+
+    {% for e in errores %}<div class="alert alert-danger" role="alert">{{ e }}</div>{% endfor %}
+    {% if form.errors %}<div class="alert alert-danger" role="alert">Revise los factores marcados.</div>{% endif %}
+    {% if instrumento_nuevo %}<div class="alert alert-info small" role="status">El instrumento {{ resumen.instrumento }} no está inscrito en la Bolsa: se registrará como instrumento local de su corredor.</div>{% endif %}
+    {% if modo == "nuevo" %}<div class="alert alert-warning small" role="status">Si esta calificación reemplaza una de la Bolsa, se creará una copia de su corredor; la calificación de la Bolsa no cambia.</div>{% endif %}
+
+    <details class="mb-3" {% if form.errors or errores %}open{% endif %}>
+      <summary class="fw-medium">Revisar o ajustar los 30 factores</summary>
+      <div class="table-responsive mt-2">
+        <table class="table table-sm tabla-columnas align-middle">
+          <thead class="table-light"><tr><th scope="col">Columna</th><th scope="col" class="text-end" style="width: 12rem;">Factor</th></tr></thead>
+          <tbody>
+          {% for fila in filas %}
+            <tr>
+              <td><label for="{{ fila.campo.id_for_label }}" class="mb-0"><span class="fw-medium">Columna {{ fila.columna }}</span>
+                <span class="d-block nombre-col">{{ fila.nombre }}</span></label></td>
+              <td class="text-end">
+                <input type="text" name="{{ fila.campo.html_name }}" id="{{ fila.campo.id_for_label }}"
+                       value="{% if fila.campo.errors %}{{ fila.campo.value|default_if_none:'' }}{% else %}{{ fila.campo.value|decimal_cl }}{% endif %}"
+                       class="form-control form-control-sm input-num factor {% if fila.columna <= 19 %}factor-8-19{% endif %} {% if fila.campo.errors %}is-invalid{% endif %}"
+                       inputmode="decimal" maxlength="20">
+                {% for e in fila.campo.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <div class="d-flex justify-content-between">
+      <button type="submit" name="accion" value="volver" class="btn btn-outline-secondary">Volver</button>
+      <button type="submit" name="accion" value="grabar" class="btn btn-nuam" id="botonGrabar" {% if suma_supera %}disabled{% endif %}>Grabar</button>
+    </div>
+    <p class="small text-secondary mt-2 mb-0">Grabar se deshabilita si la suma de los factores 8 a 19 supera 1. El servidor vuelve a validar al grabar.</p>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  // Ayuda en pantalla: recalcula la suma 8 a 19 mientras se ajustan los factores (el servidor valida igual).
+  (function () {
+    const campos = document.querySelectorAll(".factor-8-19");
+    const texto = document.getElementById("sumaTexto");
+    const boton = document.getElementById("botonGrabar");
+    const caja = texto.closest(".caja-factor");
+    function aEntero(valor) {
+      const limpio = (valor || "0").trim().replace(",", ".");
+      if (!/^\d*(\.\d{0,8})?$/.test(limpio)) return null;
+      const [ent, dec = ""] = limpio.split(".");
+      return BigInt(ent || "0") * 100000000n + BigInt((dec + "00000000").slice(0, 8));
+    }
+    function actualizar() {
+      let total = 0n;
+      for (const c of campos) {
+        const v = aEntero(c.value);
+        if (v === null) return;
+        total += v;
+      }
+      const ent = total / 100000000n, dec = (total % 100000000n).toString().padStart(8, "0");
+      texto.textContent = ent + "," + dec;
+      const supera = total > 100000000n;
+      boton.disabled = supera;
+      caja.classList.toggle("suma-error", supera);
+      caja.classList.toggle("suma-ok", !supera);
+    }
+    campos.forEach(c => c.addEventListener("input", actualizar));
+  })();
+</script>
+{% endblock %}

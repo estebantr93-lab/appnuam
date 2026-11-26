@@ -1,0 +1,18 @@
+<label for="{{ campo.id_for_label }}" class="form-label">{{ campo.label }}</label>
+{% if campo.field.widget.input_type == "select" or campo.field.choices %}
+<select name="{{ campo.html_name }}" id="{{ campo.id_for_label }}" class="form-select {% if campo.errors %}is-invalid{% endif %}"
+        {% if campo.field.disabled %}disabled{% endif %} {% if campo.help_text %}aria-describedby="{{ campo.id_for_label }}_ayuda"{% endif %}>
+  {% for valor, texto in campo.field.choices %}
+    <option value="{{ valor }}" {% if campo.value|stringformat:"s" == valor|stringformat:"s" %}selected{% endif %}>{{ texto }}</option>
+  {% endfor %}
+</select>
+{% else %}
+<input type="{{ tipo|default:'text' }}" name="{{ campo.html_name }}" id="{{ campo.id_for_label }}"
+       class="form-control {% if campo.errors %}is-invalid{% endif %} {{ clase }}"
+       value="{{ campo.value|default_if_none:'' }}" {% if campo.field.disabled %}disabled{% endif %}
+       {% if campo.field.max_length %}maxlength="{{ campo.field.max_length }}"{% endif %}
+       {% if campo.field.required %}required{% endif %} {{ atributos|safe }}
+       {% if campo.help_text %}aria-describedby="{{ campo.id_for_label }}_ayuda"{% endif %}>
+{% endif %}
+{% if campo.help_text %}<div id="{{ campo.id_for_label }}_ayuda" class="form-text">{{ campo.help_text }}</div>{% endif %}
+{% for e in campo.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}

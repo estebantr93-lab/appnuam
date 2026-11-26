@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titulo %}Ingreso · Paso 1 · nuam{% endblock %}
+{% block contenido %}
+<div class="mx-auto" style="max-width: 52rem;">
+  {% include "calificaciones/_encabezado_ingreso.html" %}
+  <form method="post" class="tarjeta" novalidate>
+    {% csrf_token %}
+    <h2 class="h5 mb-3">Datos básicos del evento</h2>
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    <div class="row g-3">
+      <div class="col-12 col-md-4">{% include "calificaciones/_campo.html" with campo=form.mercado %}</div>
+      <div class="col-12 col-md-4">{% include "calificaciones/_campo.html" with campo=form.ejercicio tipo="number" atributos='min="1900" max="9999"' %}</div>
+      <div class="col-12 col-md-4">{% include "calificaciones/_campo.html" with campo=form.instrumento clase="text-uppercase" %}</div>
+      <div class="col-12 col-md-4">{% include "calificaciones/_campo.html" with campo=form.fecha_pago tipo="date" %}</div>
+      <div class="col-12 col-md-4">{% include "calificaciones/_campo.html" with campo=form.secuencia tipo="number" atributos='min="10001"' %}</div>
+      <div class="col-12 col-md-4">{% include "calificaciones/_campo.html" with campo=form.isfut %}</div>
+      <div class="col-12 col-md-4">{% include "calificaciones/_campo.html" with campo=form.numero_dividendo tipo="number" atributos='min="1"' %}</div>
+      <div class="col-12 col-md-4">{% include "calificaciones/_campo.html" with campo=form.valor_historico clase="input-num" atributos='inputmode="decimal"' %}</div>
+      <div class="col-12 col-md-4">{% include "calificaciones/_campo.html" with campo=form.tipo_sociedad %}</div>
+      <div class="col-12">{% include "calificaciones/_campo.html" with campo=form.descripcion %}</div>
+    </div>
+    {% if modo == "modificar" %}
+      <p class="small text-secondary mt-3 mb-0">Mercado, instrumento, ejercicio y secuencia forman la llave del evento y no se pueden cambiar.</p>
+    {% else %}
+      <p class="small text-secondary mt-3 mb-0">¿El instrumento no está inscrito en la Bolsa? Se registrará como instrumento local de su corredor.</p>
+    {% endif %}
+    <div class="d-flex justify-content-end gap-2 mt-3">
+      <a href="{% url 'calificaciones:mantenedor' %}" class="btn btn-outline-secondary">Cancelar</a>
+      <button type="submit" class="btn btn-nuam">Siguiente</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

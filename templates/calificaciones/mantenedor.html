@@ -1,2 +1,144 @@
 {% extends "base.html" %}
-{% block contenido %}<h1 class="h3 titulo-pagina">Calificaciones tributarias</h1>{% endblock %}
+{% load formato_cl %}
+{% block titulo %}Calificaciones tributarias · nuam{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-3">
+  <div>
+    <h1 class="h3 titulo-pagina mb-1">Calificaciones tributarias</h1>
+    <p class="subtitulo mb-0">Se muestra la calificación vigente de cada evento: la de su corredor si existe; si no, la de la Bolsa.</p>
+  </div>
+  {% if puede_editar %}
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-nuam" href="{% url 'carga_masiva:subir' %}">Carga masiva</a>
+    <a class="btn btn-nuam" href="{% url 'calificaciones:ingresar' %}">+ Nueva calificación</a>
+  </div>
+  {% endif %}
+</div>
+
+<form method="get" class="tarjeta mb-3" aria-label="Filtros de búsqueda">
+  <div class="row g-3 align-items-end">
+    <div class="col-12 col-sm-6 col-lg-3">
+      <label for="{{ filtros.mercado.id_for_label }}" class="form-label">Mercado</label>
+      <select name="mercado" id="{{ filtros.mercado.id_for_label }}" class="form-select">
+        {% for valor, texto in filtros.fields.mercado.choices %}
+          <option value="{{ valor }}" {% if filtros.mercado.value == valor %}selected{% endif %}>{{ texto }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-2">
+      <label for="{{ filtros.origen.id_for_label }}" class="form-label">Origen</label>
+      <select name="origen" id="{{ filtros.origen.id_for_label }}" class="form-select">
+        {% for valor, texto in filtros.fields.origen.choices %}
+          <option value="{{ valor }}" {% if filtros.origen.value == valor %}selected{% endif %}>{{ texto }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-2">
+      <label for="{{ filtros.ejercicio.id_for_label }}" class="form-label">Ejercicio</label>
+      <input type="number" name="ejercicio" id="{{ filtros.ejercicio.id_for_label }}" class="form-control {% if filtros.ejercicio.errors %}is-invalid{% endif %}"
+             value="{{ filtros.ejercicio.value|default_if_none:'' }}" min="1900" max="9999" placeholder="Todos">
+      {% for e in filtros.ejercicio.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <label for="{{ filtros.instrumento.id_for_label }}" class="form-label">Instrumento <span class="text-secondary fw-normal">(opcional)</span></label>
+      <input type="text" name="instrumento" id="{{ filtros.instrumento.id_for_label }}" class="form-control"
+             value="{{ filtros.instrumento.value|default_if_none:'' }}" maxlength="50">
+    </div>
+    <div class="col-12 col-lg-2 d-flex gap-2">
+      <button type="submit" class="btn btn-nuam flex-fill">Buscar</button>
+      <a href="{% url 'calificaciones:mantenedor' %}" class="btn btn-outline-secondary flex-fill">Limpiar</a>
+    </div>
+  </div>
+</form>
+
+{% if pagina.object_list %}
+<div class="grilla-contenedor">
+  <table class="table grilla align-middle">
+    <caption class="visually-hidden">Calificaciones vigentes con sus factores 8 a 37</caption>
+    <thead>
+      <tr>
+        <th scope="col" class="fijo fijo-1">Ejercicio</th>
+        <th scope="col" class="fijo fijo-2">Instrumento</th>
+        <th scope="col" class="fijo fijo-3 num">Secuencia</th>
+        <th scope="col">Fecha de pago</th>
+        <th scope="col">Descripción</th>
+        <th scope="col">ISFUT</th>
+        <th scope="col">Origen</th>
+        {% for n in columnas %}<th scope="col" class="num" title="{{ nombres_columnas|obtener:n }}">Factor {{ n }}</th>{% endfor %}
+        {% if puede_editar %}<th scope="col">Acciones</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for cal in pagina.object_list %}
+      <tr>
+        <td class="fijo fijo-1">{{ cal.evento.ejercicio }}</td>
+        <th scope="row" class="fijo fijo-2">{{ cal.evento.instrumento.codigo }}
+          <div class="small text-secondary fw-normal">{{ cal.evento.instrumento.get_mercado_display }}</div></th>
+        <td class="fijo fijo-3 num">{{ cal.evento.secuencia_evento|miles_cl }}</td>
+        <td>{{ cal.fecha_pago|date:"d-m-Y" }}</td>
+        <td class="text-truncate" style="max-width: 14rem;">{{ cal.descripcion|default:"" }}</td>
+        <td>{{ cal.isfut|yesno:"Sí,No" }}</td>
+        <td><span class="etiqueta-origen origen-{{ cal.origen }}">{% if cal.origen == "BOLSA" %}<span aria-hidden="true">&#128274;</span> {% endif %}{{ cal.get_origen_display }}</span></td>
+        {% for f in cal.lista_factores %}<td class="num">{{ f|decimal_cl }}</td>{% endfor %}
+        {% if puede_editar %}
+        <td class="text-nowrap">
+          <a href="{% url 'calificaciones:modificar' cal.id %}" class="fw-medium">Modificar</a>
+          {% if cal.corredor_id %}
+            <button type="button" class="btn btn-link link-eliminar p-0 ms-2 align-baseline"
+                    data-bs-toggle="modal" data-bs-target="#modalEliminar"
+                    data-url="{% url 'calificaciones:eliminar' cal.id %}"
+                    data-descripcion="{{ cal.evento.instrumento.codigo }} · ejercicio {{ cal.evento.ejercicio }} · secuencia {{ cal.evento.secuencia_evento|miles_cl }}">Eliminar</button>
+          {% endif %}
+        </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mt-2 small text-secondary">
+  <span>{{ pagina.paginator.count|miles_cl }} calificaciones · factores con 8 decimales · Las calificaciones de la Bolsa no se eliminan; al modificarlas se crea una copia de su corredor.</span>
+  {% if pagina.has_other_pages %}
+  <nav aria-label="Paginación">
+    <ul class="pagination pagination-sm mb-0">
+      {% if pagina.has_previous %}<li class="page-item"><a class="page-link" href="?{{ parametros }}{% if parametros %}&{% endif %}pagina={{ pagina.previous_page_number }}">Anterior</a></li>{% endif %}
+      <li class="page-item disabled"><span class="page-link">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span></li>
+      {% if pagina.has_next %}<li class="page-item"><a class="page-link" href="?{{ parametros }}{% if parametros %}&{% endif %}pagina={{ pagina.next_page_number }}">Siguiente</a></li>{% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+</div>
+{% else %}
+<div class="tarjeta text-center text-secondary" role="status">{{ mensaje_sin_resultados }}</div>
+{% endif %}
+
+{% if puede_editar %}
+<div class="modal fade" id="modalEliminar" tabindex="-1" aria-labelledby="tituloEliminar" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form method="post" class="modal-content" id="formEliminar">
+      {% csrf_token %}
+      <div class="modal-header border-0 pb-0">
+        <h2 class="modal-title h5" id="tituloEliminar">¿Eliminar esta calificación?</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-0"><strong id="descripcionEliminar"></strong>. La eliminación es definitiva, pero queda registrada en el log de auditoría.</p>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-eliminar">Eliminar</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+  document.getElementById("modalEliminar")?.addEventListener("show.bs.modal", function (evento) {
+    const boton = evento.relatedTarget;
+    document.getElementById("formEliminar").action = boton.dataset.url;
+    document.getElementById("descripcionEliminar").textContent = boton.dataset.descripcion;
+  });
+</script>
+{% endblock %}
