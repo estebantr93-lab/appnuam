@@ -33,7 +33,7 @@ def _a_json(valor):
     if isinstance(valor, (list, tuple)):
         return [_a_json(v) for v in valor]
     if isinstance(valor, Decimal):
-        return str(valor.quantize(OCHO_DECIMALES))
+        return format(valor.quantize(OCHO_DECIMALES), "f")  # "0.00000000", nunca "0E-8"
     if isinstance(valor, (date, datetime)):
         return valor.isoformat()
     if isinstance(valor, (str, int, float, bool)):

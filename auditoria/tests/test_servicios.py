@@ -21,7 +21,8 @@ class RegistrarTests(TestCase):
         registrar(
             solicitud_de("alumno@inacap.cl"), "INGRESO", "MANUAL", "ACCIONES|EMPRESA-HDU|2025|20001",
             calificacion_id=99,
-            valor_nuevo={"factor_08": Decimal("0.5227743"), "contrasena": "secreta", "fecha": None},
+            valor_nuevo={"factor_08": Decimal("0.5227743"), "factor_09": Decimal("0"),
+                         "contrasena": "secreta", "fecha": None},
         )
         entrada = RegistroLog.objects.get(calificacion_id=99)
         self.assertEqual(entrada.usuario, usuario("alumno@inacap.cl"))
@@ -30,6 +31,7 @@ class RegistrarTests(TestCase):
         self.assertEqual(entrada.forma, "MANUAL")
         self.assertEqual(entrada.llave_registro, "ACCIONES|EMPRESA-HDU|2025|20001")
         self.assertEqual(entrada.valor_nuevo["factor_08"], "0.52277430")
+        self.assertEqual(entrada.valor_nuevo["factor_09"], "0.00000000")
         self.assertNotIn("contrasena", entrada.valor_nuevo)
         self.assertIsNone(entrada.valor_anterior)
 
