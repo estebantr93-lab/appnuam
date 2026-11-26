@@ -1,0 +1,4 @@
+﻿tipo_carga;ejercicio;mercado;instrumento;fecha_pago;secuencia;numero_dividendo;valor_historico;descripcion;c8;c9;c10;c11;c12;c13;c14;c15;c16;c17;c18;c19;c20;c21;c22;c23;c24;c25;c26;c27;c28;c29;c30;c31;c32;c33;c34;c35;c36;c37
+MONTOS;2025;ACN;VINA-VALLE;15-05-2025;11001;12;1500,5;Dividendo provisorio Viña;500000;300000;0;200000;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0
+MONTOS;2025;ACN;PUERTO-AUSTRAL;20-06-2025;11002;7;0;Dividendo definitivo;1200000;800000;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;400000;0;0;0;0;0;0;0;0;0;0;0;0
+MONTOS;2025;CFI;CFI-INMOB-SUR;30-06-2025;11003;3;0;Reparto cuotas;1000,50;0;0;0;999.50;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0
