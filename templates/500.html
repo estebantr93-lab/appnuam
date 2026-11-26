@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Ocurrió un error inesperado · nuam{% endblock %}
+{% block contenido %}
+<div class="tarjeta mx-auto text-center" style="max-width: 32rem;">
+  <p class="display-6 fw-bold titulo-pagina mb-1">500</p>
+  <h1 class="h4">Ocurrió un error inesperado</h1>
+  <p class="subtitulo">No se pudo completar la operación. Si el problema continúa, informe el código de incidente al equipo de soporte.</p>
+  {% if codigo_incidente %}<p class="mb-3">Código de incidente: <strong>{{ codigo_incidente }}</strong></p>{% endif %}
+  {% if user.is_authenticated %}<a class="btn btn-nuam" href="{% url 'core:inicio' %}">Volver al inicio</a>
+  {% else %}<a class="btn btn-nuam" href="{% url 'core:login' %}">Ir al login</a>{% endif %}
+</div>
+{% endblock %}

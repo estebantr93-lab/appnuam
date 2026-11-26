@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block titulo %}Iniciar sesión · nuam{% endblock %}
+{% block clase_body %}fondo-login{% endblock %}
+{% block cuerpo %}
+<main class="login-contenedor">
+  <section class="login-panel-marca" aria-label="nuam">
+    <div class="marca"><span class="marca-icono" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>
+    </span> nuam · Calificaciones</div>
+    <div>
+      <h1 class="login-titulo">Mantenedor de calificaciones tributarias</h1>
+      <p class="login-bajada">Ingrese, calcule y audite las calificaciones que su corredor informa en la DJ 1948, sin alterar las publicadas por la Bolsa.</p>
+    </div>
+    <p class="small opacity-75 mb-0">Uso exclusivo de personal autorizado. Toda la actividad queda registrada.</p>
+  </section>
+
+  <section class="login-panel-form">
+    <div class="tarjeta login-tarjeta">
+      <h2 class="h4 mb-1">Iniciar sesión</h2>
+      <p class="text-secondary small">Use las credenciales entregadas por el administrador de nuam.</p>
+      {% for message in messages %}
+        <div class="alert alert-info py-2 small" role="status">{{ message }}</div>
+      {% endfor %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="mb-3">
+          <label for="id_nombre_usuario" class="form-label fw-medium">Usuario (correo institucional)</label>
+          <input type="text" name="nombre_usuario" id="id_nombre_usuario" class="form-control"
+                 value="{{ form.nombre_usuario.value|default:'' }}" maxlength="50" autocomplete="username" required autofocus>
+        </div>
+        <div class="mb-3">
+          <label for="id_contrasena" class="form-label fw-medium">Contraseña</label>
+          <input type="password" name="contrasena" id="id_contrasena" class="form-control"
+                 autocomplete="current-password" required>
+        </div>
+        {% if error %}
+          <div class="alert alert-danger py-2 small" role="alert">{{ error }}</div>
+        {% endif %}
+        <button type="submit" class="btn btn-nuam w-100">Ingresar</button>
+      </form>
+      <p class="text-secondary small mt-3 mb-0">Al quinto intento fallido la cuenta se bloquea y debe reactivarla el administrador.</p>
+    </div>
+  </section>
+</main>
+{% endblock %}

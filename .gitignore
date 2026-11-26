@@ -1,0 +1,19 @@
+# Entorno y credenciales
+.env
+.venv/
+venv/
+
+# Archivos generados
+__pycache__/
+*.pyc
+media/
+logs/
+staticfiles/
+.coverage
+htmlcov/
+
+# Editores y sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

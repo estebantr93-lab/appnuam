@@ -1,0 +1,215 @@
+# nuam · Mantenedor de calificaciones tributarias
+
+Proyecto Integrado TIHV43 · Inacap La Serena · Unidad 3.
+
+Aplicación web para que cada corredor ingrese, calcule, modifique, elimine y cargue de forma masiva
+las calificaciones tributarias (factores de las columnas 8 a 37 de la DJ 1948), sin alterar las
+publicadas por la Bolsa, con log de auditoría y aislamiento entre corredores (aplicación + RLS de
+PostgreSQL).
+
+Equipo: Tamara Berrios (Product Owner), Diego Monsalve (Scrum Master y plataforma),
+Christian Barrera (Back End) y Esteban Torres (Front End y QA).
+
+---
+
+## 1. Requisitos
+
+| Herramienta | Versión | Comprobar |
+|---|---|---|
+| Python | 3.12 (también funciona con 3.13) | `python --version` (macOS/Linux: `python3 --version`) |
+| Docker Desktop | Reciente, con Docker Compose v2 | `docker --version` y `docker compose version` |
+| Git | Reciente | `git --version` |
+
+Docker se usa solo para levantar PostgreSQL 16. Si ya tiene PostgreSQL 16 instalado, puede usarlo
+(vea «Sin Docker» más abajo).
+
+## 2. Instalación paso a paso
+
+Todos los comandos se ejecutan en la carpeta del repositorio.
+
+**1. Clonar el repositorio**
+
+```bash
+git clone <url-del-repositorio> nuam-mantenedor
+cd nuam-mantenedor
+```
+
+**2. Crear y activar el entorno virtual**
+
+Windows (PowerShell):
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+macOS / Linux:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+**3. Instalar las dependencias**
+
+```bash
+pip install -r requirements.txt
+```
+
+**4. Crear el archivo `.env`**
+
+Windows:
+
+```powershell
+copy .env.example .env
+```
+
+macOS / Linux:
+
+```bash
+cp .env.example .env
+```
+
+Los valores de `.env.example` sirven tal cual para desarrollo local. Si quiere, cambie las
+contraseñas (sección 3).
+
+**5. Levantar PostgreSQL 16**
+
+```bash
+docker compose up -d db
+```
+
+Espere unos segundos a que la base quede lista (`docker compose ps` debe mostrar `healthy`).
+
+**6. Crear las tablas**
+
+```bash
+python manage.py migrate
+```
+
+Ejecuta `db/nuam_esquema_bd.sql` (tablas, vista `calificacion_vigente`, roles y políticas RLS) con
+el usuario dueño de la base.
+
+**7. Cargar los datos de prueba**
+
+```bash
+python manage.py cargar_datos_prueba
+```
+
+Crea los corredores, los usuarios de prueba, los instrumentos y publica las calificaciones de la
+Bolsa simulada. Se puede ejecutar más de una vez sin duplicar nada.
+
+**8. Levantar la aplicación**
+
+```bash
+python manage.py runserver
+```
+
+Abra http://127.0.0.1:8000 e ingrese con un usuario de la sección 5.
+
+### Todo con Docker (aplicación y base)
+
+```bash
+docker compose up --build
+```
+
+Levanta la base y la aplicación (gunicorn, `DEBUG=False`), aplica las migraciones y carga los datos
+de prueba al iniciar. Abra http://127.0.0.1:8000.
+
+### Sin Docker
+
+Con PostgreSQL 16 instalado, cree el usuario dueño y la base, y ajuste `DB_HOST`, `DB_PORT`,
+`DB_ADMIN_USER` y `DB_ADMIN_PASSWORD` en `.env`:
+
+```sql
+CREATE ROLE nuam_admin LOGIN SUPERUSER PASSWORD 'cambiar_admin_local';
+CREATE DATABASE nuam OWNER nuam_admin;
+```
+
+Luego siga desde el paso 6.
+
+## 3. Variables de entorno (`.env`)
+
+| Variable | Para qué |
+|---|---|
+| `DJANGO_SECRET_KEY` | Clave secreta de Django. En producción, una larga y aleatoria. |
+| `DJANGO_DEBUG` | `True` en local; `False` fuera de local. |
+| `DJANGO_ALLOWED_HOSTS` | Hosts permitidos, separados por coma. |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | Orígenes confiables para formularios (con `http://` o `https://`). |
+| `DB_NAME`, `DB_HOST`, `DB_PORT` | Base PostgreSQL. Si el puerto 5432 está ocupado, use otro (p. ej. 5433). |
+| `DB_ADMIN_USER`, `DB_ADMIN_PASSWORD` | Usuario dueño: solo para `migrate`, `recrear_base` y los datos de prueba. |
+| `DB_APP_USER`, `DB_APP_PASSWORD` | Rol `app_mantenedor`, con el que trabaja la aplicación (sujeto a RLS). |
+| `DB_BOLSA_USER`, `DB_BOLSA_PASSWORD` | Rol `app_bolsa_sim`, del simulador de la Bolsa. |
+| `SEED_PASSWORD` | Contraseña de todos los usuarios de prueba. |
+
+`.env` nunca se sube al repositorio (está en `.gitignore`). `.env.example` no tiene secretos.
+
+## 4. Base de datos y datos de prueba
+
+| Comando | Qué hace |
+|---|---|
+| `python manage.py migrate` | Crea las tablas desde `db/nuam_esquema_bd.sql` con el usuario dueño. |
+| `python manage.py cargar_datos_prueba` | Corredores, usuarios, instrumentos y calificaciones de la Bolsa. |
+| `python manage.py publicar_bolsa` | Vuelve a publicar la Bolsa simulada (`integracion_bolsa/datos/bolsa.csv`); no duplica. |
+| `python manage.py recrear_base` | Borra todo, recrea el esquema y carga los datos de prueba. Solo con `DEBUG=True`. |
+
+Los archivos CSV para probar la carga masiva están en `docs/datos/`, con el resultado esperado de cada
+fila en `docs/datos/resultados_esperados.md`.
+
+## 5. Usuarios de prueba
+
+Todos usan la contraseña definida en `SEED_PASSWORD` (en `.env.example`: `cambiar_clave_prueba`).
+
+| Usuario | Rol | Corredor | Qué puede hacer |
+|---|---|---|---|
+| `alumno@inacap.cl` | Operador | Corredor A | Buscar, ingresar, modificar, eliminar y carga masiva |
+| `consultor_a` | Consultor | Corredor A | Solo buscar |
+| `supervisor_a` | Supervisor | Corredor A | Buscar y consultar el log |
+| `op_b` | Operador | Corredor B | Como el operador, pero solo ve lo del corredor B |
+| `admin_nuam` | Administrador nuam | — | Gestionar usuarios y reactivar cuentas bloqueadas |
+
+La cuenta se bloquea al quinto intento fallido; solo `admin_nuam` la reactiva.
+
+## 6. Pruebas
+
+```bash
+python manage.py test
+```
+
+Las pruebas crean una base temporal (`test_nuam`) con el usuario dueño, cargan los datos de prueba y
+se ejecutan con el rol `app_mantenedor`, así que el RLS se prueba igual que en producción.
+
+Pruebas del esquema (P1 a P15), sobre una base vacía:
+
+```bash
+psql -h 127.0.0.1 -U nuam_admin -c "CREATE DATABASE nuam_esquema"
+psql -h 127.0.0.1 -U nuam_admin -d nuam_esquema -f db/nuam_esquema_bd.sql
+psql -h 127.0.0.1 -U nuam_admin -d nuam_esquema -f db/nuam_pruebas_bd.sql
+```
+
+La matriz con todos los casos y sus resultados está en `docs/matriz_pruebas.md`.
+
+## Estructura
+
+```
+config/              settings y urls
+core/                usuarios, login con bloqueo, roles, middleware RLS, gestión de usuarios
+calificaciones/      mantenedor, ingreso en 3 pasos, modificar, eliminar, calculo.py
+carga_masiva/        subir, validar, vista previa y grabar archivos CSV
+auditoria/           log de auditoría: registrar() y consulta
+integracion_bolsa/   IFuenteBolsa, SimuladorBolsa y comando publicar_bolsa
+db/                  nuam_esquema_bd.sql (fuente de verdad) y nuam_pruebas_bd.sql (P1 a P15)
+docs/                tablas, HDU, prototipo, CSV de prueba y matriz de pruebas
+tests_integracion/   pruebas de integración de punta a punta
+```
+
+## Solución de problemas
+
+| Síntoma | Solución |
+|---|---|
+| `port is already allocated` al levantar Docker | Ya hay un PostgreSQL en el puerto 5432. Cambie `DB_PORT` en `.env` (p. ej. `5433`) y vuelva a ejecutar `docker compose up -d db`. |
+| PowerShell: «la ejecución de scripts está deshabilitada en este sistema» | Ejecute `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` y vuelva a activar `.venv`. |
+| `password authentication failed for user "nuam_admin"` | La base de Docker se creó con otra contraseña. Corrija `.env` o borre el volumen: `docker compose down -v` y vuelva a levantarla. |
+| `password authentication failed for user "app_mantenedor"` | Ejecute `python manage.py migrate`: sincroniza las contraseñas de los roles con `.env`. |
+| La grilla sale vacía | Ejecute `python manage.py cargar_datos_prueba`. |
+| Tildes rotas en un CSV | Guárdelo en Excel como **CSV UTF-8** y use `;` como separador. |
