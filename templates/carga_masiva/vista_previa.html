@@ -2,7 +2,7 @@
 {% load formato_cl %}
 {% block titulo %}Vista previa de la carga · nuam{% endblock %}
 {% block contenido %}
-<div class="mx-auto" style="max-width: 62rem;">
+<div class="mx-auto ancho-62">
   <a href="{% url 'carga_masiva:subir' %}" class="small text-decoration-none">&larr; Volver a carga masiva</a>
   <h1 class="h3 titulo-pagina mt-1 mb-1">Carga masiva · vista previa</h1>
   <p class="subtitulo">{{ carga.nombre_archivo }} · {{ carga.get_tipo_display }} · subido el {{ carga.fecha_hora|date:"d-m-Y H:i" }} por {{ carga.usuario }}</p>

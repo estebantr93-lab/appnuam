@@ -76,16 +76,32 @@ def grabar(request, corredor, carga):
     insertadas = actualizadas = 0
     try:
         with transaction.atomic():
+            # Eventos que faltan: se crean todos juntos.
+            nuevos = {}
             for r in resultados:
-                evento, _ = EventoCapital.objects.get_or_create(
-                    instrumento=r.datos["instrumento"], ejercicio=r.datos["ejercicio"],
-                    secuencia_evento=r.datos["secuencia"])
-                calificacion = (Calificacion.objects.select_for_update()
-                                .filter(evento=evento, corredor=corredor).first())
+                if r.evento is None:
+                    clave = (r.datos["instrumento"].pk, r.datos["ejercicio"], r.datos["secuencia"])
+                    nuevos.setdefault(clave, EventoCapital(
+                        instrumento=r.datos["instrumento"], ejercicio=r.datos["ejercicio"],
+                        secuencia_evento=r.datos["secuencia"]))
+            EventoCapital.objects.bulk_create(nuevos.values())
+            for r in resultados:
+                if r.evento is None:
+                    r.evento = nuevos[(r.datos["instrumento"].pk, r.datos["ejercicio"], r.datos["secuencia"])]
+
+            # Calificaciones que ya tiene el corredor para esos eventos, bloqueadas en una sola consulta.
+            existentes = {
+                c.evento_id: c
+                for c in Calificacion.objects.select_for_update()
+                .filter(corredor=corredor, evento_id__in=[r.evento.pk for r in resultados])
+            }
+            for r in resultados:
+                calificacion = existentes.get(r.evento.pk)
                 anterior = None
                 if calificacion is None:
-                    calificacion = Calificacion(evento=evento, corredor=corredor)
+                    calificacion = Calificacion(evento=r.evento, corredor=corredor)
                 else:
+                    calificacion.evento = r.evento
                     anterior = foto_calificacion(calificacion)
                     calificacion.fecha_ultima_modificacion = timezone.now()
                 calificacion.origen = "ARCHIVO"

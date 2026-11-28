@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% load formato_cl %}
+{% load static formato_cl %}
 {% block titulo %}Ingreso · Paso 3 · nuam{% endblock %}
 {% block contenido %}
-<div class="mx-auto" style="max-width: 60rem;">
+<div class="mx-auto ancho-60">
   {% include "calificaciones/_encabezado_ingreso.html" %}
   <form method="post" class="tarjeta" novalidate id="formPaso3">
     {% csrf_token %}
@@ -35,7 +35,7 @@
       <summary class="fw-medium">Revisar o ajustar los 30 factores</summary>
       <div class="table-responsive mt-2">
         <table class="table table-sm tabla-columnas align-middle">
-          <thead class="table-light"><tr><th scope="col">Columna</th><th scope="col" class="text-end" style="width: 12rem;">Factor</th></tr></thead>
+          <thead class="table-light"><tr><th scope="col">Columna</th><th scope="col" class="text-end col-ancho-12">Factor</th></tr></thead>
           <tbody>
           {% for fila in filas %}
             <tr>
@@ -63,35 +63,4 @@
   </form>
 </div>
 {% endblock %}
-{% block scripts %}
-<script>
-  // Ayuda en pantalla: recalcula la suma 8 a 19 mientras se ajustan los factores (el servidor valida igual).
-  (function () {
-    const campos = document.querySelectorAll(".factor-8-19");
-    const texto = document.getElementById("sumaTexto");
-    const boton = document.getElementById("botonGrabar");
-    const caja = texto.closest(".caja-factor");
-    function aEntero(valor) {
-      const limpio = (valor || "0").trim().replace(",", ".");
-      if (!/^\d*(\.\d{0,8})?$/.test(limpio)) return null;
-      const [ent, dec = ""] = limpio.split(".");
-      return BigInt(ent || "0") * 100000000n + BigInt((dec + "00000000").slice(0, 8));
-    }
-    function actualizar() {
-      let total = 0n;
-      for (const c of campos) {
-        const v = aEntero(c.value);
-        if (v === null) return;
-        total += v;
-      }
-      const ent = total / 100000000n, dec = (total % 100000000n).toString().padStart(8, "0");
-      texto.textContent = ent + "," + dec;
-      const supera = total > 100000000n;
-      boton.disabled = supera;
-      caja.classList.toggle("suma-error", supera);
-      caja.classList.toggle("suma-ok", !supera);
-    }
-    campos.forEach(c => c.addEventListener("input", actualizar));
-  })();
-</script>
-{% endblock %}
+{% block scripts %}<script src="{% static 'js/suma_factores.js' %}"></script>{% endblock %}

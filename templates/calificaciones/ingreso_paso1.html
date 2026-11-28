@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block titulo %}Ingreso · Paso 1 · nuam{% endblock %}
 {% block contenido %}
-<div class="mx-auto" style="max-width: 52rem;">
+<div class="mx-auto ancho-52">
   {% include "calificaciones/_encabezado_ingreso.html" %}
   <form method="post" class="tarjeta" novalidate>
     {% csrf_token %}

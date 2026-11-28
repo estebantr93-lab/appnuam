@@ -49,6 +49,7 @@ class ResultadoFila:
     errores: list = field(default_factory=list)
     llave: tuple = None
     datos: dict = None  # valores ya convertidos, listos para grabar
+    evento: object = None  # EventoCapital existente, si ya existe
     montos: dict = None
     factores: dict = None
     accion: str = None  # "nueva" o "actualiza"
@@ -118,7 +119,7 @@ def _numero(texto, nombre, max_decimales, errores, tipo_valor="número"):
     return numero
 
 
-def _validar_campos(fila, tipo_elegido, corredor):
+def _validar_campos(fila, tipo_elegido, instrumento_de):
     original = dict(zip(ENCABEZADO, fila))
     original["descripcion"] = neutralizar(original["descripcion"])
     errores = []
@@ -146,7 +147,7 @@ def _validar_campos(fila, tipo_elegido, corredor):
     if not codigo:
         errores.append("instrumento: es obligatorio")
     elif mercado:
-        instrumento = buscar_instrumento(corredor, mercado, codigo)
+        instrumento = instrumento_de(mercado, codigo)
         if instrumento is None:
             errores.append(f"instrumento: {codigo} no existe en el mercado {codigo_mercado}")
         datos["instrumento"] = instrumento
@@ -199,7 +200,18 @@ def _validar_campos(fila, tipo_elegido, corredor):
 
 
 def validar_filas(filas, tipo_elegido, corredor):
-    """Valida cada fila y devuelve la lista de ResultadoFila (la primera fila de datos es la 2)."""
+    """Valida cada fila y devuelve la lista de ResultadoFila (la primera fila de datos es la 2).
+
+    Para soportar archivos de 5.000 filas, los instrumentos, eventos y calificaciones existentes se
+    buscan en lote (unas pocas consultas en total, no varias por fila).
+    """
+    instrumentos = {}
+
+    def instrumento_de(mercado, codigo):
+        if (mercado, codigo) not in instrumentos:
+            instrumentos[(mercado, codigo)] = buscar_instrumento(corredor, mercado, codigo)
+        return instrumentos[(mercado, codigo)]
+
     resultados = []
     llaves = {}
     for indice, fila in enumerate(filas):
@@ -210,7 +222,7 @@ def validar_filas(filas, tipo_elegido, corredor):
                 [f"La fila tiene {len(fila)} columnas y deben ser {len(ENCABEZADO)}"]))
             continue
 
-        original, errores, datos, valores = _validar_campos(fila, tipo_elegido, corredor)
+        original, errores, datos, valores = _validar_campos(fila, tipo_elegido, instrumento_de)
         resultado = ResultadoFila(numero, original, errores, datos=datos)
 
         if not errores:
@@ -231,16 +243,28 @@ def validar_filas(filas, tipo_elegido, corredor):
                 errores.append(f"Misma llave que la fila {llaves[resultado.llave]}")
             else:
                 llaves[resultado.llave] = numero
-
-        if not errores:
-            evento = EventoCapital.objects.filter(
-                instrumento=datos["instrumento"], ejercicio=datos["ejercicio"],
-                secuencia_evento=datos["secuencia"]).first()
-            existe = evento is not None and Calificacion.objects.filter(
-                evento=evento, corredor=corredor).exists()
-            resultado.accion = "actualiza" if existe else "nueva"
         resultados.append(resultado)
+
+    _marcar_nuevas_y_actualizaciones([r for r in resultados if r.valida], corredor)
     return resultados
+
+
+def _marcar_nuevas_y_actualizaciones(validos, corredor):
+    """Una fila «actualiza» si el corredor ya tiene calificación para ese evento; si no, es «nueva»."""
+    ids_instrumentos = {r.datos["instrumento"].pk for r in validos}
+    eventos = {
+        (e.instrumento_id, e.ejercicio, e.secuencia_evento): e
+        for e in EventoCapital.objects.filter(instrumento_id__in=ids_instrumentos)
+    }
+    con_calificacion_propia = set(
+        Calificacion.objects.filter(corredor=corredor, evento__instrumento_id__in=ids_instrumentos)
+        .values_list("evento_id", flat=True)
+    )
+    for r in validos:
+        r.evento = eventos.get((r.datos["instrumento"].pk, r.datos["ejercicio"], r.datos["secuencia"]))
+        if r.evento is not None:
+            r.evento.instrumento = r.datos["instrumento"]
+        r.accion = "actualiza" if r.evento is not None and r.evento.pk in con_calificacion_propia else "nueva"
 
 
 def resumen_calculo(resultado):

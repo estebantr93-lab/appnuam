@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load formato_cl %}
+{% load static formato_cl %}
 {% block titulo %}Calificaciones tributarias · nuam{% endblock %}
 {% block contenido %}
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-3">
@@ -76,7 +76,7 @@
           <div class="small text-secondary fw-normal">{{ cal.evento.instrumento.get_mercado_display }}</div></th>
         <td class="fijo fijo-3 num">{{ cal.evento.secuencia_evento|miles_cl }}</td>
         <td>{{ cal.fecha_pago|date:"d-m-Y" }}</td>
-        <td class="text-truncate" style="max-width: 14rem;">{{ cal.descripcion|default:"" }}</td>
+        <td class="text-truncate celda-descripcion">{{ cal.descripcion|default:"" }}</td>
         <td>{{ cal.isfut|yesno:"Sí,No" }}</td>
         <td><span class="etiqueta-origen origen-{{ cal.origen }}">{% if cal.origen == "BOLSA" %}<span aria-hidden="true">&#128274;</span> {% endif %}{{ cal.get_origen_display }}</span></td>
         {% for f in cal.lista_factores %}<td class="num">{{ f|decimal_cl }}</td>{% endfor %}
@@ -133,12 +133,4 @@
 </div>
 {% endif %}
 {% endblock %}
-{% block scripts %}
-<script>
-  document.getElementById("modalEliminar")?.addEventListener("show.bs.modal", function (evento) {
-    const boton = evento.relatedTarget;
-    document.getElementById("formEliminar").action = boton.dataset.url;
-    document.getElementById("descripcionEliminar").textContent = boton.dataset.descripcion;
-  });
-</script>
-{% endblock %}
+{% block scripts %}<script src="{% static 'js/mantenedor.js' %}"></script>{% endblock %}

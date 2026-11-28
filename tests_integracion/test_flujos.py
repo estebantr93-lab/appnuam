@@ -176,6 +176,29 @@ class SeguridadTests(TestCase):
         self.assertEqual(usuario("supervisor_a").intentos_fallidos, 5)
 
 
+class CabecerasTests(TestCase):
+    def test_PS_04_cabeceras_de_seguridad_y_sin_scripts_incrustados(self):
+        respuesta = cliente_con_sesion("alumno@inacap.cl").get("/calificaciones/")
+        csp = respuesta["Content-Security-Policy"]
+        self.assertIn("script-src 'self' https://cdn.jsdelivr.net", csp)
+        self.assertNotIn("unsafe-inline", csp)
+        self.assertEqual(respuesta["X-Frame-Options"], "DENY")
+        self.assertEqual(respuesta["X-Content-Type-Options"], "nosniff")
+        self.assertEqual(respuesta["Referrer-Policy"], "same-origin")
+        html = respuesta.content.decode()
+        self.assertNotIn("<script>", html)
+        self.assertNotIn('style="', html)
+        self.assertIn('integrity="sha384-', html)  # Bootstrap con integridad SRI
+
+    def test_PS_05_cookies_de_sesion_protegidas(self):
+        respuesta = Client().post("/login/", {"nombre_usuario": "alumno@inacap.cl",
+                                              "contrasena": settings.SEED_PASSWORD})
+        cookie = respuesta.cookies["sessionid"]
+        self.assertTrue(cookie["httponly"])
+        self.assertEqual(cookie["samesite"], "Lax")
+        self.assertEqual(int(cookie["max-age"]), 900)
+
+
 class FuncionalesTests(TestCase):
     def test_PF_04_modificar_una_de_la_bolsa_crea_copia(self):
         operador = cliente_con_sesion("alumno@inacap.cl")

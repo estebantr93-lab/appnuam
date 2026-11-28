@@ -64,8 +64,8 @@
       <tr class="collapse" id="detalle{{ e.id }}">
         <td colspan="6">
           <div class="row g-2">
-            <div class="col-12 col-md-6"><div class="small fw-semibold">Valor anterior</div><pre class="small bg-light p-2 rounded mb-0" style="max-height: 18rem;">{{ e.anterior_texto|default:"—" }}</pre></div>
-            <div class="col-12 col-md-6"><div class="small fw-semibold">Valor nuevo</div><pre class="small bg-light p-2 rounded mb-0" style="max-height: 18rem;">{{ e.nuevo_texto|default:"—" }}</pre></div>
+            <div class="col-12 col-md-6"><div class="small fw-semibold">Valor anterior</div><pre class="small bg-light p-2 rounded mb-0 bloque-json">{{ e.anterior_texto|default:"—" }}</pre></div>
+            <div class="col-12 col-md-6"><div class="small fw-semibold">Valor nuevo</div><pre class="small bg-light p-2 rounded mb-0 bloque-json">{{ e.nuevo_texto|default:"—" }}</pre></div>
           </div>
         </td>
       </tr>

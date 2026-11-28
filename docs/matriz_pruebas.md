@@ -1,8 +1,10 @@
 # Matriz de pruebas
 
-Resultados obtenidos el 26-11-2026 con `python manage.py test` (87 pruebas en verde) y con
+Resultados obtenidos con `python manage.py test` (97 pruebas en verde al 27-11-2026) y con
 `db/nuam_pruebas_bd.sql` sobre una base recién creada desde `db/nuam_esquema_bd.sql`.
-Cada prueba automática está en `tests_integracion/test_flujos.py` con el ID en su nombre.
+Cada prueba automática está en `tests_integracion/` con el ID en su nombre. El plan y el protocolo
+están en `docs/plan_pruebas.md`; el análisis de las diferencias encontradas, en
+`docs/analisis_resultados.md`.
 
 Usuarios y datos: los de `python manage.py cargar_datos_prueba` (ver README).
 
@@ -36,7 +38,22 @@ Usuarios y datos: los de `python manage.py cargar_datos_prueba` (ver README).
 | PS-03 | Bloqueo al quinto intento (HU-14) | supervisor_a, 5 claves erróneas y luego la correcta | No entra; mensaje de cuenta bloqueada; intentos_fallidos = 5 | Pasa | 26-11-2026 | Diego Monsalve |
 | PF-04 | Modificar una de la Bolsa | RETAIL-SUR, factores 0,65 y 0,35 | Crea copia MANUAL del corredor A; la de la Bolsa sigue en 0,70; el corredor B sigue viendo la de la Bolsa | Pasa | 26-11-2026 | Christian Barrera |
 | PF-05 | Eliminar la propia vuelve a la Bolsa | Copia de EMPRESA-HDU y luego eliminarla | La grilla vuelve a mostrar la de la Bolsa (0,52277431) | Pasa | 26-11-2026 | Christian Barrera |
+| PS-04 | Cabeceras de seguridad | Cualquier página con sesión | CSP sin `unsafe-inline`, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`; sin scripts ni estilos incrustados; Bootstrap con SRI | Pasa | 27-11-2026 | Esteban Torres |
+| PS-05 | Cookie de sesión | Login correcto | Cookie HttpOnly, SameSite=Lax y duración de 900 s | Pasa | 27-11-2026 | Diego Monsalve |
 | LT-01 | Error 500 | Vista que falla a propósito, DEBUG=False | Página genérica con código de incidente, sin el detalle; traza con el mismo código en `logs/app.log` | Pasa | 26-11-2026 | Esteban Torres |
+
+## Pruebas de borde y estrés (`tests_integracion/test_borde_estres.py`)
+
+| ID | Caso | Datos | Resultado esperado | Resultado obtenido | Fecha | Responsable |
+|---|---|---|---|---|---|---|
+| BO-01 | Límite de la secuencia | 10.000 y 10.001 (pantalla y CSV) | 10.000 se rechaza; 10.001 se acepta | Pasa | 27-11-2026 | Christian Barrera |
+| BO-02 | Límite de la suma 8 a 19 | 0,33333333 + 0,33333333 + 0,33333334 = 1 y una variante que da 1,00000001 | 1,00000000 graba; 1,00000001 no | Pasa | 27-11-2026 | Christian Barrera |
+| BO-03 | Límite de un factor | 1 y 1,00000001 | 1 graba; 1,00000001 no | Pasa | 27-11-2026 | Christian Barrera |
+| BO-04 | Decimales de un monto | 600,25 y 600,255 | 2 decimales sí; 3 no | Pasa | 27-11-2026 | Christian Barrera |
+| BO-05 | Largo de la descripción | 200 y 201 caracteres | 200 sí; 201 no | Pasa | 27-11-2026 | Esteban Torres |
+| BO-06 | Máximo de filas | 5.000 y 5.001 filas | 5.000 LISTA; 5.001 RECHAZADA | Pasa | 27-11-2026 | Esteban Torres |
+| BO-07 | Tamaño del archivo | Archivo de más de 10 MB | RECHAZADA: «supera el máximo de 10 MB» | Pasa | 27-11-2026 | Esteban Torres |
+| ES-01 | Estrés: volumen máximo | 5.000 filas válidas; grilla con 5.007 calificaciones | Validar + grabar < 30 s; página de la grilla < 2 s | Pasa: 1,2 s + 13,9 s; 0,14 s (antes de optimizar: 52 s, ver D-06) | 27-11-2026 | Diego Monsalve |
 
 > PF-04 y PF-05 se definieron a partir de las reglas 7 y 8 de negocio. Si la guía de la clase
 > describe otros casos con esos ID, hay que ajustar esta tabla y las pruebas.

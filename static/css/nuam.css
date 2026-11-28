@@ -92,5 +92,16 @@ a { color: var(--nuam-azul); }
 .texto-error { color: #991B1B; }
 .texto-ok { color: #166534; }
 
+/* Anchos (sin estilos incrustados, para una política CSP estricta) */
+.ancho-32 { max-width: 32rem; }
+.ancho-52 { max-width: 52rem; }
+.ancho-60 { max-width: 60rem; }
+.ancho-62 { max-width: 62rem; }
+.col-ancho-9 { width: 9rem; }
+.col-ancho-12 { width: 12rem; }
+.col-ancho-13 { width: 13rem; }
+.celda-descripcion { max-width: 14rem; }
+.bloque-json { max-height: 18rem; }
+
 /* Accesibilidad */
 :focus-visible { outline: 3px solid #F59E0B; outline-offset: 2px; }

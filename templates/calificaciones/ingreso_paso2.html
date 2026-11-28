@@ -2,7 +2,7 @@
 {% load formato_cl %}
 {% block titulo %}Ingreso · Paso 2 · nuam{% endblock %}
 {% block contenido %}
-<div class="mx-auto" style="max-width: 60rem;">
+<div class="mx-auto ancho-60">
   {% include "calificaciones/_encabezado_ingreso.html" %}
   <form method="post" class="tarjeta" novalidate id="formPaso2">
     {% csrf_token %}
@@ -19,8 +19,8 @@
         <thead class="table-light">
           <tr>
             <th scope="col">Columna</th>
-            <th scope="col" class="text-end" style="width: 13rem;">{% if tipo == "MONTOS" %}Monto ($){% else %}Factor{% endif %}</th>
-            {% if tipo == "MONTOS" %}<th scope="col" class="text-end" style="width: 9rem;">Factor</th>{% endif %}
+            <th scope="col" class="text-end col-ancho-13">{% if tipo == "MONTOS" %}Monto ($){% else %}Factor{% endif %}</th>
+            {% if tipo == "MONTOS" %}<th scope="col" class="text-end col-ancho-9">Factor</th>{% endif %}
           </tr>
         </thead>
         {% for fila in filas %}

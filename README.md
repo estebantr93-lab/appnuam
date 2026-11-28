@@ -240,7 +240,16 @@ docker compose exec -T db psql -U nuam_admin -d nuam_esquema < db/nuam_pruebas_b
 Cada push y pull request ejecuta en GitHub Actions (`.github/workflows/pruebas.yml`) el `migrate`,
 las pruebas del esquema y `python manage.py test` sobre PostgreSQL 16.
 
-La matriz con todos los casos y sus resultados está en `docs/matriz_pruebas.md`.
+## Documentación
+
+| Documento | Contenido |
+|---|---|
+| `docs/implementacion.md` | Arquitectura, patrones, interfaces, base de datos, seguridad y despliegue |
+| `docs/tablas_bd.md` | Tablas, restricciones, índices y RLS |
+| `docs/plan_pruebas.md` | Plan y protocolo de pruebas, métricas y trazabilidad con las historias |
+| `docs/matriz_pruebas.md` | Cada caso con su resultado esperado y obtenido |
+| `docs/analisis_resultados.md` | Diferencias encontradas, causas, correcciones y recomendaciones |
+| `CONTRIBUTING.md` | Roles, ramas, commits y revisión de pull requests |
 
 ## Estructura
 
