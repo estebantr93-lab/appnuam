@@ -30,8 +30,8 @@ Todos los comandos se ejecutan en la carpeta del repositorio.
 **1. Clonar el repositorio**
 
 ```bash
-git clone <url-del-repositorio> nuam-mantenedor
-cd nuam-mantenedor
+git clone https://github.com/estebantr93-lab/appnuam.git
+cd appnuam
 ```
 
 **2. Crear y activar el entorno virtual**
@@ -128,6 +128,45 @@ CREATE DATABASE nuam OWNER nuam_admin;
 ```
 
 Luego siga desde el paso 6.
+
+### Probar desde el celular
+
+El computador y el celular deben estar en la misma red Wi-Fi.
+
+1. Busque la IP del computador: en Windows, `ipconfig` («Dirección IPv4»); en macOS,
+   `ipconfig getifaddr en0`. Por ejemplo, `192.168.1.50`.
+2. Agréguela en `.env` (con su IP):
+   ```
+   DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost,192.168.1.50
+   DJANGO_CSRF_TRUSTED_ORIGINS=http://127.0.0.1:8000,http://localhost:8000,http://192.168.1.50:8000
+   ```
+3. Levante la aplicación con `python manage.py runserver 0.0.0.0:8000` (con Docker, `docker compose up --build`
+   ya la deja disponible en la red).
+4. En el celular abra `http://192.168.1.50:8000`.
+
+Si no carga, permita el acceso a Python (o Docker) en el firewall de Windows para redes privadas.
+
+### Recorrido de prueba
+
+Con la contraseña de `SEED_PASSWORD` (`cambiar_clave_prueba`). Los archivos CSV están en `docs/datos/`.
+
+| # | Qué hacer | Usuario | Resultado esperado |
+|---|---|---|---|
+| 1 | Iniciar sesión | `alumno@inacap.cl` | Entra al mantenedor y ve 7 calificaciones de la Bolsa |
+| 2 | Equivocar la contraseña 5 veces y luego poner la correcta | `consultor_a` | No entra: la cuenta queda bloqueada |
+| 3 | Reactivar la cuenta en «Usuarios» | `admin_nuam` | `consultor_a` vuelve a entrar |
+| 4 | «+ Nueva calificación»: EMPRESA-HDU, secuencia 10452, montos col. 8 = 192.770.580, col. 9 = 64.161.878, col. 11 = 111.812.860, col. 25 = 71.298.705, col. 30 = 15.837.333 | `alumno@inacap.cl` | Factores 0,52277431 · 0,17400052 · 0 · 0,30322517 · 0,19335488 · 0,04294924; graba |
+| 5 | Repetir el mismo ingreso | `alumno@inacap.cl` | «Ya existe una calificación para este evento» |
+| 6 | «Ingresar factores directamente» con col. 8 = 0,6 y col. 9 = 0,5 | `alumno@inacap.cl` | No graba: la suma es 1,10000000 |
+| 7 | Modificar una de origen Bolsa | `alumno@inacap.cl` | Crea una copia «Manual»; la de la Bolsa no cambia |
+| 8 | Eliminar una propia | `alumno@inacap.cl` | Pide confirmación, deja de verse y queda en el log |
+| 9 | Carga masiva de `carga_masiva_prueba_nuam.csv` | `alumno@inacap.cl` | 3 válidas y 5 con error; Grabar deshabilitado |
+| 10 | Carga masiva de `carga_valida_montos_nuam.csv`, dos veces | `alumno@inacap.cl` | 3 calificaciones de origen Archivo, sin duplicados |
+| 11 | Buscar | `op_b` | No ve nada de lo que ingresó el Corredor A |
+| 12 | Revisar «Log» | `supervisor_a` | Cada cambio con el valor anterior y el nuevo |
+
+El resultado esperado de cada fila de los CSV está en `docs/datos/resultados_esperados.md`.
+Para volver a empezar con datos limpios: `python manage.py recrear_base`.
 
 ## 3. Variables de entorno (`.env`)
 
