@@ -37,12 +37,22 @@ a:hover { color: var(--nuam-negro); }
 .barra-nuam .nav-link { color: rgba(255, 255, 255, .88); padding: .45rem .8rem; border-bottom: 3px solid transparent; }
 .barra-nuam .nav-link:hover, .barra-nuam .nav-link:focus { color: var(--nuam-blanco); }
 .barra-nuam .nav-link.active { color: var(--nuam-naranjo-sobre-negro); font-weight: 600; border-bottom-color: var(--nuam-naranjo); }
-.usuario-sesion { color: rgba(255, 255, 255, .88); font-size: .85rem; line-height: 1.2; }
-.usuario-sesion strong { color: var(--nuam-blanco); font-weight: 600; }
-.btn-barra { color: var(--nuam-blanco); border: 1px solid rgba(255, 255, 255, .45); background: transparent;
-  font-size: .85rem; padding: .3rem .7rem; }
-.btn-barra:hover, .btn-barra:focus, .btn-barra[aria-expanded="true"] { color: var(--nuam-negro); background: var(--nuam-naranjo);
-  border-color: var(--nuam-naranjo); }
+/* Menú de la cuenta: un solo botón con el usuario */
+.btn-usuario { color: var(--nuam-blanco); background: transparent; border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 2rem; padding: .2rem .75rem .2rem .25rem; display: inline-flex; align-items: center; gap: .5rem;
+  font-size: .9rem; max-width: 100%; }
+.btn-usuario:hover, .btn-usuario:focus, .btn-usuario[aria-expanded="true"] { color: var(--nuam-blanco); border-color: var(--nuam-naranjo); }
+.btn-usuario .nombre-usuario { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 14rem; }
+.avatar { width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--nuam-naranjo); color: var(--nuam-negro);
+  font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.menu-cuenta { min-width: 16rem; }
+.menu-cuenta .item-cerrar { color: var(--nuam-rojo); font-weight: 600; }
+
+/* Botón compacto de accesibilidad (pie de página) */
+.btn-acceso { border: 1px solid var(--nuam-borde); background: var(--nuam-blanco); color: var(--nuam-negro);
+  font-weight: 700; font-size: .8rem; line-height: 1; padding: .3rem .55rem; border-radius: .375rem; }
+.btn-acceso:hover, .btn-acceso:focus, .btn-acceso[aria-expanded="true"] { background: var(--nuam-naranjo);
+  border-color: var(--nuam-naranjo); color: var(--nuam-negro); }
 
 /* Pie */
 .pie { color: var(--nuam-texto-suave); border-top: 1px solid var(--nuam-borde); background: var(--nuam-blanco); }
@@ -77,8 +87,7 @@ a:hover { color: var(--nuam-negro); }
 .login-titulo { font-size: 2rem; font-weight: 700; }
 .login-titulo span { color: var(--nuam-naranjo-sobre-negro); }
 .login-bajada { color: rgba(255, 255, 255, .88); max-width: 28rem; }
-.login-acceso { width: 100%; max-width: 380px; display: flex; justify-content: flex-end; }
-.login-acceso .btn-barra { color: var(--nuam-negro); border-color: var(--nuam-negro); }
+.login-pie { width: 100%; max-width: 380px; display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
 @media (min-width: 992px) {
   .login-contenedor { grid-template-columns: 1fr 1.1fr; }
   .login-panel-marca { padding: 3rem; border-bottom: 0; border-right: 4px solid var(--nuam-naranjo); }

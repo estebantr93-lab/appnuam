@@ -59,7 +59,9 @@ Lineamientos estéticos y funcionales aplicados en todas las pantallas:
 - Colores corporativos naranjo, negro y blanco (#FF6B00, #111111, #FFFFFF) sobre la estructura del
   prototipo de la EVA 2; encabezado y menú comunes según el rol. Contraste WCAG AA verificado: el
   naranjo de relleno va con texto negro (6,6:1), el naranjo como texto usa #B13A00 sobre blanco (6,0:1).
-- Opciones de accesibilidad en todas las pantallas, incluido el login: texto más grande o más pequeño,
+- Barra superior con un solo menú de cuenta (inicial y nombre del usuario): muestra rol y corredor,
+  accesos directos según el rol, el aviso de cierre por inactividad y «Cerrar sesión».
+- Opciones de accesibilidad en el pie de todas las pantallas, incluido el login (botón «Aa»): texto más grande o más pequeño,
   alto contraste, subrayar enlaces y restablecer (se recuerdan en el navegador), más el enlace
   «Saltar al contenido» y respeto a la preferencia de reducir animaciones.
 - Vocabulario del HDU («Grabar», «Calcular», «Buscar») y nombres de columna de la hoja «3.2 Homologacion columnas».

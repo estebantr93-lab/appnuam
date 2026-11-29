@@ -47,16 +47,38 @@
             {% endif %}
           </ul>
           {% endwith %}
-          <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2 gap-lg-3 pb-2 pb-lg-0">
-            <div class="usuario-sesion">
-              <strong>{{ user.nombre_usuario }}</strong><br>
-              {{ user.get_rol_display }}{% if user.corredor %} · {{ user.corredor }}{% endif %}
-            </div>
-            {% include "_accesibilidad.html" %}
-            <form method="post" action="{% url 'core:logout' %}" class="m-0">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-sm btn-barra">Cerrar sesión</button>
-            </form>
+          <div class="dropdown menu-usuario pb-2 pb-lg-0">
+            <button class="btn btn-usuario dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                    aria-expanded="false" aria-haspopup="true" id="botonUsuario">
+              <span class="avatar" aria-hidden="true">{{ user.nombre_usuario|slice:":1"|upper }}</span>
+              <span class="nombre-usuario">{{ user.nombre_usuario }}</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end menu-cuenta" aria-labelledby="botonUsuario">
+              <li class="px-3 pt-2 pb-1">
+                <div class="fw-semibold">{{ user.get_rol_display }}</div>
+                {% if user.corredor %}<div class="small text-secondary">{{ user.corredor }}</div>{% endif %}
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              {% if user.rol == "OPERADOR" %}
+                <li><a class="dropdown-item" href="{% url 'calificaciones:ingresar' %}">Nueva calificación</a></li>
+                <li><a class="dropdown-item" href="{% url 'carga_masiva:subir' %}">Carga masiva</a></li>
+              {% elif user.rol == "SUPERVISOR" %}
+                <li><a class="dropdown-item" href="{% url 'auditoria:log' %}">Log de auditoría</a></li>
+              {% elif user.rol == "ADMINISTRADOR" %}
+                <li><a class="dropdown-item" href="{% url 'core:usuarios' %}">Gestión de usuarios</a></li>
+              {% endif %}
+              {% if user.rol != "ADMINISTRADOR" %}
+                <li><a class="dropdown-item" href="{% url 'calificaciones:mantenedor' %}">Buscar calificaciones</a></li>
+              {% endif %}
+              <li><hr class="dropdown-divider"></li>
+              <li class="px-3 pb-1 small text-secondary">La sesión se cierra tras 15 minutos sin actividad.</li>
+              <li>
+                <form method="post" action="{% url 'core:logout' %}" class="m-0">
+                  {% csrf_token %}
+                  <button type="submit" class="dropdown-item item-cerrar">Cerrar sesión</button>
+                </form>
+              </li>
+            </ul>
           </div>
         </div>
       </div>
@@ -77,8 +99,11 @@
     {% block contenido %}{% endblock %}
   </main>
 
-  <footer class="pie py-3 mt-auto">
-    <div class="container-xl px-3 px-lg-4 small">Toda la actividad queda registrada.</div>
+  <footer class="pie py-2 mt-auto">
+    <div class="container-xl px-3 px-lg-4 small d-flex justify-content-between align-items-center gap-2">
+      <span>Toda la actividad queda registrada.</span>
+      {% include "_accesibilidad.html" %}
+    </div>
   </footer>
 {% endblock %}
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"

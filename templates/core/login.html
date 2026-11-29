@@ -12,7 +12,6 @@
   </section>
 
   <section class="login-panel-form" aria-label="Iniciar sesión">
-    <div class="login-acceso">{% include "_accesibilidad.html" %}</div>
     <div class="tarjeta login-tarjeta">
       <h2 class="h4 mb-1">Iniciar sesión</h2>
       <p class="text-secondary small">Use las credenciales entregadas por el administrador.</p>
@@ -40,7 +39,10 @@
       </form>
       <p class="text-secondary small mt-3 mb-0">Al quinto intento fallido la cuenta se bloquea y debe reactivarla el administrador.</p>
     </div>
-    <p class="small text-secondary mb-0">Toda la actividad queda registrada.</p>
+    <div class="login-pie small text-secondary">
+      <span>Toda la actividad queda registrada.</span>
+      {% include "_accesibilidad.html" %}
+    </div>
   </section>
 </main>
 {% endblock %}
