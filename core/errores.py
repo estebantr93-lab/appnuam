@@ -43,3 +43,8 @@ def error_404(request, exception=None):
 def error_500(request):
     codigo = getattr(request, "codigo_incidente", None) or codigo_incidente()
     return render(request, "500.html", {"codigo_incidente": codigo}, status=500)
+
+
+def error_csrf(request, reason=""):
+    """El formulario venció (pestaña abierta mucho rato o sesión iniciada en otra pestaña)."""
+    return render(request, "403_csrf.html", status=403)

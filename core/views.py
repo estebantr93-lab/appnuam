@@ -1,11 +1,13 @@
 """Login con bloqueo al quinto intento, cierre de sesión e inicio."""
+from urllib.parse import urlsplit
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.hashers import make_password
 from django.db.models import F
 from django.shortcuts import redirect, render
-from django.urls import reverse
+from django.urls import Resolver404, resolve, reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
@@ -18,10 +20,21 @@ MENSAJE_BLOQUEADA = ("La cuenta está bloqueada por intentos fallidos. "
                      "Solicite al administrador de nuam que la reactive.")
 
 
-def _destino(request):
+def _destino(request, usuario):
+    """Vuelve a la página que se pidió antes del login solo si es del sitio y el rol puede verla.
+
+    Si la sesión de otro usuario expiró en una pantalla de operador y entra el administrador, no se le
+    manda a esa pantalla (daría 403): va a su menú.
+    """
     siguiente = request.POST.get("next") or request.GET.get("next")
     if siguiente and url_has_allowed_host_and_scheme(siguiente, {request.get_host()}, request.is_secure()):
-        return siguiente
+        try:
+            vista = resolve(urlsplit(siguiente).path).func
+        except Resolver404:
+            vista = None
+        roles = getattr(vista, "roles_permitidos", None)
+        if vista is not None and (roles is None or usuario.rol in roles):
+            return siguiente
     return reverse("core:inicio")
 
 
@@ -38,7 +51,7 @@ def login_view(request):
         if usuario is not None:
             Usuario.objects.filter(pk=usuario.pk).update(intentos_fallidos=0)
             login(request, usuario)
-            return redirect(_destino(request))
+            return redirect(_destino(request, usuario))
 
         error = MENSAJE_GENERICO
         registrado = Usuario.objects.filter(nombre_usuario=nombre).first()

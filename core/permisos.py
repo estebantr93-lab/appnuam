@@ -36,6 +36,7 @@ def rol_requerido(*roles):
                 return denegar(request)
             return vista(request, *args, **kwargs)
 
+        envoltura.roles_permitidos = roles  # lo usa el login para no redirigir a una página prohibida
         return envoltura
 
     return decorador
