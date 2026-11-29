@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load formato_cl %}
+{% block titulo %}{{ cal.evento.instrumento.codigo }} · Detalle · nuam{% endblock %}
+{% block contenido %}
+<div class="mx-auto ancho-62">
+  <a href="{% url 'calificaciones:mantenedor' %}" class="small text-decoration-none">&larr; Volver a calificaciones</a>
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mt-1 mb-3">
+    <div>
+      <h1 class="h3 titulo-pagina mb-1">{{ cal.evento.instrumento.codigo }} · secuencia {{ cal.evento.secuencia_evento|miles_cl }}</h1>
+      <p class="subtitulo mb-0">{{ cal.evento.instrumento.get_mercado_display }} · ejercicio {{ cal.evento.ejercicio }} ·
+        <span class="etiqueta-origen origen-{{ cal.origen }}">{{ cal.get_origen_display }}</span></p>
+    </div>
+    {% if puede_editar %}
+    <div class="d-flex gap-2">
+      <a class="btn btn-nuam" href="{% url 'calificaciones:modificar' cal.id %}">Modificar</a>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if cal.origen == "BOLSA" %}
+    <div class="alert alert-info small" role="status">Publicada por la Bolsa: es de solo lectura. Si la modifica, se crea una copia de su corredor y esta no cambia.</div>
+  {% endif %}
+
+  <div class="tarjeta mb-3">
+    <h2 class="h6 mb-3">Datos del evento</h2>
+    <dl class="row mb-0 dato-resumen">
+      <dt class="col-6 col-md-3 etiqueta">Fecha de pago</dt><dd class="col-6 col-md-3 valor">{{ cal.fecha_pago|date:"d-m-Y" }}</dd>
+      <dt class="col-6 col-md-3 etiqueta">N.º de dividendo</dt><dd class="col-6 col-md-3 valor">{{ cal.numero_dividendo|miles_cl }}</dd>
+      <dt class="col-6 col-md-3 etiqueta">Valor histórico</dt><dd class="col-6 col-md-3 valor">{% if cal.valor_historico is not None %}{{ cal.valor_historico|decimal_cl }}{% else %}—{% endif %}</dd>
+      <dt class="col-6 col-md-3 etiqueta">ISFUT</dt><dd class="col-6 col-md-3 valor">{{ cal.isfut|yesno:"Sí,No" }}</dd>
+      <dt class="col-6 col-md-3 etiqueta">Tipo de sociedad</dt><dd class="col-6 col-md-3 valor">{{ cal.get_tipo_sociedad_display|default:"No informa" }}</dd>
+      <dt class="col-6 col-md-3 etiqueta">Suma factores 8 a 19</dt><dd class="col-6 col-md-3 valor">{{ suma|decimal_cl }}</dd>
+      <dt class="col-6 col-md-3 etiqueta">Creada</dt><dd class="col-6 col-md-3 valor">{{ cal.fecha_creacion|date:"d-m-Y H:i" }}</dd>
+      <dt class="col-6 col-md-3 etiqueta">Última modificación</dt><dd class="col-6 col-md-3 valor">{{ cal.fecha_ultima_modificacion|date:"d-m-Y H:i"|default:"—" }}</dd>
+      <dt class="col-12 col-md-3 etiqueta">Descripción</dt><dd class="col-12 col-md-9 valor text-break">{{ cal.descripcion|default:"—" }}</dd>
+    </dl>
+  </div>
+
+  <div class="tarjeta p-0">
+    <div class="table-responsive">
+      <table class="table table-sm tabla-columnas align-middle mb-0">
+        <caption class="visually-hidden">Montos y factores de las columnas 8 a 37</caption>
+        <thead class="encabezado-tabla">
+          <tr><th scope="col">Columna</th>{% if tiene_montos %}<th scope="col" class="text-end">Monto ($)</th>{% endif %}<th scope="col" class="text-end">Factor</th></tr>
+        </thead>
+        <tbody>
+          {% for c in columnas %}
+          <tr {% if not c.factor %}class="fila-cero"{% endif %}>
+            <th scope="row" class="fw-normal"><span class="fw-medium">Columna {{ c.n }}</span>
+              <span class="d-block nombre-col">{{ c.nombre }}</span></th>
+            {% if tiene_montos %}<td class="text-end input-num">{% if c.monto is not None %}{{ c.monto|miles_cl }}{% else %}—{% endif %}</td>{% endif %}
+            <td class="text-end input-num">{{ c.factor|decimal_cl }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

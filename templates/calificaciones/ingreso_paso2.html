@@ -34,10 +34,11 @@
               <input type="text" name="{{ fila.campo.html_name }}" id="{{ fila.campo.id_for_label }}"
                      value="{% if tipo == 'MONTOS' %}{{ fila.campo.value|default_if_none:''|miles_cl|default:fila.campo.value|default_if_none:'' }}{% else %}{{ fila.campo.value|default_if_none:'' }}{% endif %}"
                      class="form-control form-control-sm input-num {% if fila.campo.errors %}is-invalid{% endif %}"
-                     inputmode="decimal" placeholder="0" maxlength="{{ fila.campo.field.max_length }}">
+                     inputmode="decimal" placeholder="0" maxlength="{{ fila.campo.field.max_length }}"
+                     data-columna="{{ fila.columna }}">
               {% for e in fila.campo.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
             </td>
-            {% if tipo == "MONTOS" %}<td class="text-end font-monospace small">{% if fila.factor is not None %}{{ fila.factor|decimal_cl }}{% else %}—{% endif %}</td>{% endif %}
+            {% if tipo == "MONTOS" %}<td class="text-end font-monospace small" data-factor="{{ fila.columna }}">{% if fila.factor is not None %}{{ fila.factor|decimal_cl }}{% else %}—{% endif %}</td>{% endif %}
           </tr>
           {% if fila.columna == 37 %}</tbody>{% endif %}
         {% endfor %}
@@ -47,17 +48,14 @@
             aria-expanded="{% if form.errors or tipo == 'FACTORES' %}true{% else %}false{% endif %}" aria-controls="columnas20a37">Columnas 20 a 37 · mostrar u ocultar</button>
 
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
-      <div class="rounded px-3 py-2 small {% if suma_supera %}suma-error{% else %}suma-ok{% endif %}" role="status" aria-live="polite">
-        {% if suma is not None %}
-          Suma de factores 8 a 19: <strong>{{ suma|decimal_cl }}</strong>
-          {% if suma_supera %}(supera 1: no se puede grabar){% else %}(no supera 1){% endif %}
-        {% else %}
-          Suma de factores 8 a 19: <strong>—</strong> (presione Calcular)
-        {% endif %}
+      <div id="cajaSuma" class="rounded px-3 py-2 small {% if suma_supera %}suma-error{% else %}suma-ok{% endif %}" role="status" aria-live="polite">
+        Suma de factores 8 a 19: <strong id="valorSuma">{% if suma is not None %}{{ suma|decimal_cl }}{% else %}—{% endif %}</strong>
+        <span id="estadoSuma">{% if suma is None %}(presione Calcular){% elif suma_supera %}(supera 1: no se puede grabar){% else %}(no supera 1){% endif %}</span>
       </div>
-      <button type="submit" name="accion" value="calcular" class="btn btn-outline-nuam">Calcular</button>
+      <button type="submit" name="accion" value="calcular" class="btn btn-outline-nuam" id="botonCalcular">Calcular</button>
     </div>
 
+    {% if tipo == "MONTOS" %}<p class="small text-secondary mt-2 mb-0" id="ayudaPegar">Los factores se calculan mientras escribe. Puede pegar una fila copiada desde Excel en cualquier columna: los valores se reparten desde ahí hacia las siguientes.</p>{% endif %}
     <p class="mt-3 mb-0 small">
       {% if tipo == "MONTOS" %}
         <a href="?tipo=FACTORES">Ingresar factores directamente</a>
@@ -72,3 +70,4 @@
   </form>
 </div>
 {% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/paso2.js' %}" data-tipo="{{ tipo }}" id="scriptPaso2"></script>{% endblock %}

@@ -18,7 +18,7 @@ class ConsultaLogTests(TestCase):
         respuesta = cliente_con_sesion("supervisor_a").get("/auditoria/log/")
         self.assertContains(respuesta, "ACCIONES|EMPRESA-HDU|2025|16001")
         self.assertNotContains(respuesta, "ACCIONES|EMPRESA-HDU|2025|16002")
-        self.assertContains(respuesta, "Ver antes y después")
+        self.assertContains(respuesta, "Ver datos")
 
     def test_filtros(self):
         flujo_ingreso(cliente_con_sesion("alumno@inacap.cl"), paso1=datos_paso1(secuencia="16003"),

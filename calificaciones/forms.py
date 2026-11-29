@@ -98,8 +98,10 @@ class Paso1Form(forms.Form):
     mercado = forms.ChoiceField(label="Mercado", choices=MERCADOS)
     ejercicio = forms.IntegerField(label="Ejercicio", min_value=1900, max_value=9999)
     instrumento = forms.CharField(label="Instrumento", max_length=50)
-    fecha_pago = forms.DateField(label="Fecha de pago", input_formats=["%Y-%m-%d", "%d-%m-%Y"],
-                                 widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
+    fecha_pago = forms.DateField(label="Fecha de pago", input_formats=["%d-%m-%Y", "%Y-%m-%d"],
+                                 help_text="DD-MM-AAAA",
+                                 widget=forms.DateInput(format="%d-%m-%Y"),
+                                 error_messages={"invalid": "Ingrese una fecha válida en formato DD-MM-AAAA."})
     secuencia = forms.IntegerField(label="Secuencia del evento", help_text="Debe ser mayor a 10.000",
                                    max_value=9_223_372_036_854_775_807)
     numero_dividendo = forms.IntegerField(label="Número de dividendo", min_value=1,

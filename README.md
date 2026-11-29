@@ -312,7 +312,7 @@ El log de auditoría se llena con las operaciones reales del corredor. Hay dos f
    `docker compose run --rm app python manage.py generar_actividad_demo`). Hace esas mismas operaciones
    con los servicios de la aplicación (un ingreso del ejemplo del HDU, su modificación, una eliminación,
    la copia de una calificación de la Bolsa, una carga masiva y un acceso denegado). Entre como
-   `supervisor_a` y abra **Log**: cada fila tiene el botón «Ver antes y después».
+   `supervisor_a` y abra **Log**: cada fila tiene el botón «Ver cambios» (o «Ver datos» en ingresos y eliminaciones).
 
 El supervisor solo ve el log de su corredor. Las acciones del administrador (reactivar o desactivar
 cuentas) quedan registradas sin corredor y no aparecen en esa pantalla.

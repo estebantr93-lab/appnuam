@@ -1,5 +1,9 @@
 """Carga masiva (HU-06): subir, vista previa, grabar y cancelar. Solo OPERADOR."""
+import csv
+
 from django import forms
+from django.core.paginator import Paginator
+from django.http import HttpResponse
 from django.contrib import messages
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
@@ -9,6 +13,7 @@ from core.permisos import OPERADOR, corredor_de, denegar, rol_requerido
 from . import servicios
 from .models import CargaMasiva
 
+FILAS_POR_PAGINA = 100
 MENSAJE_TODO_O_NADA = "Mientras haya errores no se graba ninguna fila"
 
 
@@ -43,20 +48,48 @@ def vista_previa(request, pk):
     carga = _carga_del_corredor(request, pk)
     if carga is None:
         return denegar(request, llave=f"carga id={pk}", forma="ARCHIVO")
-    filas = list(carga.filas.all())
-    filas.sort(key=lambda f: (f.valida, f.numero_fila))  # errores primero
-    validas = [f for f in filas if f.valida]
+    filas = carga.filas.order_by("valida", "numero_fila")  # errores primero
+    leidas = filas.count()
+    con_error = filas.filter(valida=False).count()
+    solo_errores = request.GET.get("ver") == "errores"
+    pagina = Paginator(filas.filter(valida=False) if solo_errores else filas, FILAS_POR_PAGINA).get_page(
+        request.GET.get("pagina"))
     return render(request, "carga_masiva/vista_previa.html", {
         "carga": carga,
-        "filas": filas,
-        "leidas": len(filas),
-        "validas": len(validas),
-        "nuevas": sum(1 for f in validas if f.datos.get("calculo", {}).get("accion") == "nueva"),
-        "actualizan": sum(1 for f in validas if f.datos.get("calculo", {}).get("accion") == "actualiza"),
-        "con_error": len(filas) - len(validas),
+        "pagina": pagina,
+        "filas": pagina.object_list,
+        "solo_errores": solo_errores,
+        "leidas": leidas,
+        "validas": leidas - con_error,
+        "nuevas": filas.filter(valida=True, datos__calculo__accion="nueva").count(),
+        "actualizan": filas.filter(valida=True, datos__calculo__accion="actualiza").count(),
+        "con_error": con_error,
         "puede_grabar": carga.estado == CargaMasiva.LISTA,
         "mensaje_todo_o_nada": MENSAJE_TODO_O_NADA,
     })
+
+
+def _celda(valor):
+    texto = "" if valor is None else str(valor)
+    return "'" + texto if texto.startswith(("=", "+", "-", "@")) else texto
+
+
+@rol_requerido(OPERADOR)
+def errores_csv(request, pk):
+    """Las filas con error y su motivo, para corregir el archivo en Excel (UTF-8 con BOM y «;»)."""
+    carga = _carga_del_corredor(request, pk)
+    if carga is None:
+        return denegar(request, llave=f"carga id={pk}", forma="ARCHIVO")
+    respuesta = HttpResponse(content_type="text/csv; charset=utf-8")
+    respuesta["Content-Disposition"] = f'attachment; filename="errores_carga_{carga.pk}.csv"'
+    respuesta.write("\ufeff")
+    escritor = csv.writer(respuesta, delimiter=";")
+    escritor.writerow(["fila", "instrumento", "secuencia", "motivo"])
+    for fila in carga.filas.filter(valida=False).order_by("numero_fila"):
+        original = fila.datos.get("original", {})
+        escritor.writerow([fila.numero_fila, _celda(original.get("instrumento")),
+                           _celda(original.get("secuencia")), _celda(fila.motivo_error)])
+    return respuesta
 
 
 @rol_requerido(OPERADOR)

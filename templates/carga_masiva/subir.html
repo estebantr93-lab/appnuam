@@ -10,7 +10,8 @@
     <div class="alert alert-danger" role="alert"><strong>Archivo rechazado.</strong> {{ rechazo }}</div>
   {% endif %}
 
-  <form method="post" enctype="multipart/form-data" class="tarjeta mb-4" novalidate>
+  <form method="post" enctype="multipart/form-data" class="tarjeta mb-4" novalidate
+        data-procesando="Validando el archivo… con muchas filas puede tardar unos segundos.">
     {% csrf_token %}
     <div class="row g-3 align-items-end">
       <fieldset class="col-12 col-md-3">
@@ -65,3 +66,4 @@
   {% endif %}
 </div>
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/procesando.js' %}"></script>{% endblock %}

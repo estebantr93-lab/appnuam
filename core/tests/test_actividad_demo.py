@@ -25,7 +25,7 @@ class ActividadDemoTests(TestCase):
         self.assertEqual(acciones, {"INGRESO", "MODIFICACION", "ELIMINACION", "ACCESO_DENEGADO"})
         self.assertTrue(RegistroLog.objects.filter(forma="ARCHIVO").exists())
         respuesta = cliente_con_sesion("supervisor_a").get("/auditoria/log/")
-        self.assertContains(respuesta, "Ver antes y después")
+        self.assertContains(respuesta, "Ver cambios")
         # Se puede repetir: la segunda carga actualiza en vez de duplicar.
         call_command("generar_actividad_demo", stdout=StringIO())
         fijar_corredor(corredor("Corredor A"))

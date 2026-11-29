@@ -8,7 +8,7 @@ métricas de `docs/plan_pruebas.md`.
 
 | Conjunto | Esperado | Obtenido | Estado |
 |---|---|---|---|
-| Pruebas automáticas | 121 aprobadas | 121 aprobadas | Cumple |
+| Pruebas automáticas | 136 aprobadas | 136 aprobadas | Cumple |
 | Pruebas del esquema P1 a P14 | 14 con el resultado indicado en el SQL | 14 | Cumple |
 | Filas de los CSV de prueba | 29 con el resultado de la tabla | 29 | Cumple |
 | Ejemplo del HDU | 0,52277431 · 0,17400052 · 0 · 0,30322517 · 0,19335488 · 0,04294924; suma 1,00000000 | Idéntico | Cumple |

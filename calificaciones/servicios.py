@@ -38,9 +38,16 @@ def buscar_evento(corredor, mercado, codigo, ejercicio, secuencia):
         instrumento=instrumento, ejercicio=ejercicio, secuencia_evento=secuencia).first()
 
 
-def existe_calificacion_propia(corredor, mercado, codigo, ejercicio, secuencia):
+def calificacion_propia_existente(corredor, mercado, codigo, ejercicio, secuencia):
+    """La calificación del corredor para ese evento, si ya existe (para ofrecer «Modificar la existente»)."""
     evento = buscar_evento(corredor, mercado, codigo, ejercicio, secuencia)
-    return evento is not None and Calificacion.objects.filter(evento=evento, corredor=corredor).exists()
+    if evento is None:
+        return None
+    return Calificacion.objects.filter(evento=evento, corredor=corredor).first()
+
+
+def existe_calificacion_propia(corredor, mercado, codigo, ejercicio, secuencia):
+    return calificacion_propia_existente(corredor, mercado, codigo, ejercicio, secuencia) is not None
 
 
 def calificacion_visible(corredor, pk):

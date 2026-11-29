@@ -64,6 +64,12 @@ Lineamientos estéticos y funcionales aplicados en todas las pantallas:
 - Aviso de cierre por inactividad como notificación bajo la barra, solo cuando faltan 2 minutos, con
   cuenta regresiva, «Seguir conectado» y «No volver a mostrar».
 - Gestión de usuarios agrupada por corredor (sin repetir el corredor en cada fila).
+- Grilla: selector de columnas («Con valor», «8 a 19», «Todas»), columnas ordenables, sugerencias de
+  instrumento, «Exportar CSV», «Ver detalle» y ayuda de primeros pasos.
+- Ingreso: factores calculados mientras se escribe (misma regla que el servidor, con enteros exactos),
+  pegar una fila de Excel, fechas DD-MM-AAAA y enlace a la calificación existente si hay duplicado.
+- Carga masiva: «Solo errores», 100 filas por página, «Descargar errores (CSV)» e indicador de procesando.
+- Log: tabla «campo · antes · después» con solo lo que cambió.
 - Botón de modo oscuro en el pie de todas las pantallas (sigue la preferencia del sistema si la persona no
   ha elegido). Paleta oscura con contraste AA: texto #F2F2F0 sobre #1E1E1E (14,9:1) y naranjo #FF8A3D (7,1:1).
 - Opciones de accesibilidad en el pie de todas las pantallas, incluido el login (botón «Aa»): texto más grande o más pequeño,

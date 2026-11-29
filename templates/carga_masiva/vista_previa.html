@@ -14,8 +14,17 @@
   </div>
 
   <div class="tarjeta p-0 mb-3">
-    <div class="d-flex justify-content-between align-items-center px-3 py-2">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 py-2">
       <h2 class="h6 mb-0">Vista previa</h2>
+      <div class="d-flex flex-wrap align-items-center gap-2 ms-auto me-2">
+        {% if con_error %}
+        <div class="btn-group btn-group-sm" role="group" aria-label="Filas que se muestran">
+          <a class="btn btn-outline-nuam {% if not solo_errores %}active{% endif %}" href="?" {% if not solo_errores %}aria-current="true"{% endif %}>Todas ({{ leidas|miles_cl }})</a>
+          <a class="btn btn-outline-nuam {% if solo_errores %}active{% endif %}" href="?ver=errores" {% if solo_errores %}aria-current="true"{% endif %}>Solo errores ({{ con_error|miles_cl }})</a>
+        </div>
+        <a class="btn btn-sm btn-outline-nuam" href="{% url 'carga_masiva:errores_csv' carga.id %}">Descargar errores (CSV)</a>
+        {% endif %}
+      </div>
       <span class="badge {% if carga.estado == 'LISTA' or carga.estado == 'GRABADA' %}text-bg-success{% elif carga.estado == 'CON_ERRORES' or carga.estado == 'REVERTIDA' %}text-bg-danger{% else %}text-bg-secondary{% endif %}">Estado: {{ carga.get_estado_display }}</span>
     </div>
     <div class="table-responsive">
@@ -23,7 +32,7 @@
         <thead class="encabezado-tabla">
           <tr>
             <th scope="col">Fila</th><th scope="col">Instrumento</th><th scope="col" class="text-end">Secuencia</th>
-            <th scope="col" class="text-end">Factor 8</th><th scope="col" class="text-end">Factor 9</th>
+            <th scope="col" class="text-end text-nowrap">Factor 8</th><th scope="col" class="text-end text-nowrap">Factor 9</th>
             <th scope="col" class="text-end text-nowrap">Suma 8 a 19</th><th scope="col">Resultado</th>
           </tr>
         </thead>
@@ -32,7 +41,7 @@
           {% with o=fila.datos.original c=fila.datos.calculo %}
           <tr class="{% if not fila.valida %}fila-error{% endif %}">
             <td>{{ fila.numero_fila }}</td>
-            <td class="fw-semibold">{{ o.instrumento|default:"—" }}</td>
+            <td class="fw-semibold text-nowrap">{{ o.instrumento|default:"—" }}</td>
             <td class="text-end">{{ o.secuencia|default:"—" }}</td>
             <td class="text-end">{% if c.factor_08 %}{{ c.factor_08|decimal_cl }}{% else %}—{% endif %}</td>
             <td class="text-end">{% if c.factor_09 %}{{ c.factor_09|decimal_cl }}{% else %}—{% endif %}</td>
@@ -48,6 +57,16 @@
     </div>
   </div>
 
+  {% if pagina.has_other_pages %}
+  <nav aria-label="Páginas de la vista previa" class="mb-3">
+    <ul class="pagination pagination-sm mb-0">
+      {% if pagina.has_previous %}<li class="page-item"><a class="page-link" href="?{% if solo_errores %}ver=errores&{% endif %}pagina={{ pagina.previous_page_number }}">Anterior</a></li>{% endif %}
+      <li class="page-item disabled"><span class="page-link">Filas {{ pagina.start_index|miles_cl }} a {{ pagina.end_index|miles_cl }} de {{ pagina.paginator.count|miles_cl }}</span></li>
+      {% if pagina.has_next %}<li class="page-item"><a class="page-link" href="?{% if solo_errores %}ver=errores&{% endif %}pagina={{ pagina.next_page_number }}">Siguiente</a></li>{% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+
   <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
     <p class="small text-secondary mb-0">
       {% if carga.estado == "GRABADA" %}Carga grabada: {{ carga.insertadas }} nuevas y {{ carga.actualizadas }} actualizadas.
@@ -59,10 +78,12 @@
     <div class="d-flex gap-2">
       <form method="post" action="{% url 'carga_masiva:cancelar' carga.id %}">{% csrf_token %}
         <button type="submit" class="btn btn-outline-nuam">Cancelar</button></form>
-      <form method="post" action="{% url 'carga_masiva:grabar' carga.id %}">{% csrf_token %}
+      <form method="post" action="{% url 'carga_masiva:grabar' carga.id %}"
+            data-procesando="Grabando {{ validas|miles_cl }} filas… puede tardar unos segundos. No cierre esta página.">{% csrf_token %}
         <button type="submit" class="btn btn-nuam" {% if not puede_grabar %}disabled aria-disabled="true"{% endif %}>Grabar</button></form>
     </div>
     {% endif %}
   </div>
 </div>
 {% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/procesando.js' %}"></script>{% endblock %}

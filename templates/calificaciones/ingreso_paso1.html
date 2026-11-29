@@ -6,12 +6,19 @@
   <form method="post" class="tarjeta" novalidate>
     {% csrf_token %}
     <h2 class="h5 mb-3">Datos básicos del evento</h2>
+    {% if duplicada_id %}
+      <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2" role="alert">
+        <span class="flex-grow-1">Ya existe una calificación de su corredor para este evento.</span>
+        <a class="btn btn-sm btn-outline-nuam" href="{% url 'calificaciones:detalle' duplicada_id %}">Ver la existente</a>
+        <a class="btn btn-sm btn-nuam" href="{% url 'calificaciones:modificar' duplicada_id %}">Modificar la existente</a>
+      </div>
+    {% endif %}
     {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
     <div class="row g-3">
       <div class="col-12 col-md-4">{% include "calificaciones/_campo.html" with campo=form.mercado %}</div>
       <div class="col-12 col-md-4">{% include "calificaciones/_campo.html" with campo=form.ejercicio tipo="number" atributos='min="1900" max="9999"' %}</div>
       <div class="col-12 col-md-4">{% include "calificaciones/_campo.html" with campo=form.instrumento clase="text-uppercase" %}</div>
-      <div class="col-12 col-md-4">{% include "calificaciones/_campo.html" with campo=form.fecha_pago tipo="date" %}</div>
+      <div class="col-12 col-md-4">{% include "calificaciones/_campo.html" with campo=form.fecha_pago clase="fecha-cl" atributos='placeholder="DD-MM-AAAA" inputmode="numeric" maxlength="10" autocomplete="off"' %}</div>
       <div class="col-12 col-md-4">{% include "calificaciones/_campo.html" with campo=form.secuencia tipo="number" atributos='min="10001"' %}</div>
       <div class="col-12 col-md-4">{% include "calificaciones/_campo.html" with campo=form.isfut %}</div>
       <div class="col-12 col-md-4">{% include "calificaciones/_campo.html" with campo=form.numero_dividendo tipo="number" atributos='min="1"' %}</div>
@@ -31,3 +38,4 @@
   </form>
 </div>
 {% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/fechas.js' %}"></script>{% endblock %}

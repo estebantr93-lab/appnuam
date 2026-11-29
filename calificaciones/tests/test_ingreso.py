@@ -57,8 +57,8 @@ class MantenedorTests(TestCase):
         self.assertContains(respuesta, "EMPRESA-HDU")
         self.assertContains(respuesta, "0,52277431")
         respuesta = cliente.get("/calificaciones/", {"mercado": "CFI"})
-        self.assertContains(respuesta, "CFI-RENTA-LOCAL")
-        self.assertNotContains(respuesta, "EMPRESA-HDU")
+        self.assertContains(respuesta, 'class="fijo fijo-2">CFI-RENTA-LOCAL')
+        self.assertNotContains(respuesta, 'class="fijo fijo-2">EMPRESA-HDU')
         respuesta = cliente.get("/calificaciones/", {"ejercicio": "1999"})
         self.assertContains(respuesta, "No se encontraron registros para los filtros seleccionados")
 

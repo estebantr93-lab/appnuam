@@ -1,6 +1,6 @@
 # Matriz de pruebas
 
-Resultados obtenidos con `python manage.py test` (121 pruebas en verde al 29-11-2026) y con
+Resultados obtenidos con `python manage.py test` (136 pruebas en verde al 29-11-2026) y con
 `db/nuam_pruebas_bd.sql` sobre una base recién creada desde `db/nuam_esquema_bd.sql`.
 Cada prueba automática está en `tests_integracion/` con el ID en su nombre. El plan y el protocolo
 están en `docs/plan_pruebas.md`; el análisis de las diferencias encontradas, en
@@ -47,6 +47,15 @@ Usuarios y datos: los de `python manage.py cargar_datos_prueba` (ver README).
 | PS-10 | Gestión de usuarios con parámetros manipulados | IDs no numéricos o negativos en la URL, GET en vez de POST, ID inexistente | 404, 405 o redirección sin cambios | Pasa | 29-11-2026 | Tamara Berrios |
 | PS-11 | Cambio de contraseña | Clave actual errónea; nueva corta, solo números, sin números, común, parecida al usuario o igual a la actual; repetición distinta; cambio válido | Cada regla rechazada con su mensaje bajo «Contraseña nueva»; con el cambio válido la clave antigua deja de servir, la sesión sigue y el log registra el cambio sin la contraseña | Pasa | 29-11-2026 | Diego Monsalve |
 | PS-12 | Aviso de cierre de sesión | Reloj adelantado 13:30 en el navegador | Aviso con cuenta regresiva; «Seguir conectado» renueva la sesión (POST, 204); «No volver a mostrar» lo apaga y se reactiva en «Aa» | Pasa | 29-11-2026 | Esteban Torres |
+| UX-01 | Selector de columnas y «Ver detalle» | «Con valor», «8 a 19», «Todas»; detalle de una de la Bolsa y de una ajena | Muestra solo las columnas pedidas; el detalle trae las 30 columnas con nombre; una ajena da 403 | Pasa | 29-11-2026 | Esteban Torres |
+| UX-02 | Vista previa grande | 153 filas (3 con error) | 100 por página, errores primero, filtro «Solo errores» y descarga de errores en CSV (con fórmulas neutralizadas); otro corredor recibe 403 | Pasa | 29-11-2026 | Christian Barrera |
+| UX-03 | Indicador de procesando | Validar y Grabar una carga | Botones deshabilitados, «Procesando…» y aviso «No cierre esta página» | Pasa (verificado en navegador) | 29-11-2026 | Esteban Torres |
+| UX-04 | Log legible | Modificación de una calificación | Tabla campo · antes · después solo con lo que cambió; «Ver todos los campos»; sin JSON crudo | Pasa | 29-11-2026 | Tamara Berrios |
+| UX-05 | Fechas DD-MM-AAAA | «15052025» escrito; «31-02-2025»; filtros del log | Se completa como 15-05-2025; fecha inválida con mensaje; filtros aceptan DD-MM-AAAA | Pasa | 29-11-2026 | Esteban Torres |
+| UX-06 | Cálculo en vivo y pegar desde Excel | Montos del HDU escritos y pegados | Factores en pantalla iguales a los del servidor (0,52277431 · 0,17400052 · 0,30322517; suma 1,00000000) | Pasa (verificado en navegador) | 29-11-2026 | Christian Barrera |
+| UX-07 | Duplicado con enlace | Mismo evento dos veces | Aviso con «Ver la existente» y «Modificar la existente» | Pasa | 29-11-2026 | Christian Barrera |
+| UX-08 | Búsqueda | Sugerencias de instrumento, orden por columna, exportar | Lista de sugerencias; orden asc./desc. con aria-sort; un orden no permitido se ignora; CSV para Excel solo con lo del corredor y de la Bolsa | Pasa | 29-11-2026 | Esteban Torres |
+| UX-09 | Ayuda de primeros pasos | Primera visita y después de «Entendido» | Se muestra la primera vez; luego solo con «¿Cómo leer la grilla?» | Pasa (verificado en navegador) | 29-11-2026 | Esteban Torres |
 | LT-01 | Error 500 | Vista que falla a propósito, DEBUG=False | Página genérica con código de incidente, sin el detalle; traza con el mismo código en `logs/app.log` | Pasa | 26-11-2026 | Esteban Torres |
 
 ## Pruebas de borde y estrés (`tests_integracion/test_borde_estres.py`)

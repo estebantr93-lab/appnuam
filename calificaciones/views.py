@@ -1,19 +1,21 @@
 """Mantenedor (HU-02), ingreso en 3 pasos (HU-03), modificar (HU-05) y eliminar (HU-09)."""
+import csv
 from datetime import date
 from decimal import Decimal
 
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Q
+from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
 from core.permisos import CONSULTOR, OPERADOR, SUPERVISOR, corredor_de, denegar, rol_requerido
 
 from .calculo import COLUMNAS, calcular_factores, suma_8_19, validar_factores
-from .columnas import MERCADOS, NOMBRES_COLUMNAS
+from .columnas import MERCADO_CODIGO, MERCADOS, NOMBRES_COLUMNAS, campo_factor
 from .forms import FactoresForm, FiltrosForm, MontosForm, Paso1Form
-from .models import CalificacionVigente
+from .models import CalificacionVigente, Instrumento
 from . import servicios
 
 POR_PAGINA = 50
@@ -24,14 +26,32 @@ MENSAJE_SIN_RESULTADOS = "No se encontraron registros para los filtros seleccion
 # ---------------------------------------------------------------------------
 # Mantenedor
 # ---------------------------------------------------------------------------
-@rol_requerido(CONSULTOR, OPERADOR, SUPERVISOR)
-def mantenedor(request):
+# Columnas ordenables de la grilla: valor del parámetro «orden» → campos del ORM
+ORDENES = {
+    "ejercicio": ("evento__ejercicio",),
+    "instrumento": ("evento__instrumento__codigo",),
+    "secuencia": ("evento__secuencia_evento",),
+    "fecha": ("fecha_pago",),
+    "origen": ("origen",),
+}
+ORDEN_POR_DEFECTO = "-ejercicio"
+MODOS_COLUMNAS = {"valor": "Con valor", "8-19": "8 a 19", "todas": "Todas (8 a 37)"}
+MAXIMO_EXPORTACION = 50000
+
+
+def _orden(request):
+    orden = request.GET.get("orden", ORDEN_POR_DEFECTO)
+    return orden if orden.lstrip("-") in ORDENES else ORDEN_POR_DEFECTO
+
+
+def _consulta_filtrada(request):
+    """Calificaciones vigentes visibles para el corredor de la sesión (propias + Bolsa), con los filtros
+    y el orden pedidos. Devuelve (formulario de filtros, consulta)."""
     corredor = corredor_de(request)
     filtros = FiltrosForm(request.GET or None)
     consulta = (
         CalificacionVigente.objects.select_related("evento__instrumento")
         .filter(Q(corredor__isnull=True) | Q(corredor=corredor))
-        .order_by("-evento__ejercicio", "evento__instrumento__codigo", "evento__secuencia_evento")
     )
     if filtros.is_bound:
         if filtros.is_valid():
@@ -46,18 +66,115 @@ def mantenedor(request):
                 consulta = consulta.filter(evento__instrumento__codigo__icontains=datos["instrumento"])
         else:
             consulta = consulta.none()
+    orden = _orden(request)
+    descendente = orden.startswith("-")
+    campos = [("-" if descendente else "") + c for c in ORDENES[orden.lstrip("-")]]
+    desempate = ["evento__instrumento__codigo", "evento__secuencia_evento", "id"]
+    return filtros, consulta.order_by(*campos, *desempate)
 
+
+def _columnas_visibles(modo, calificaciones):
+    if modo == "todas":
+        return list(COLUMNAS)
+    if modo == "8-19":
+        return list(range(8, 20))
+    con_valor = sorted({n for cal in calificaciones for n, f in cal.factores().items() if f})
+    return con_valor or [8]
+
+
+def _instrumentos_sugeridos(corredor):
+    return (Instrumento.objects.filter(Q(corredor__isnull=True) | Q(corredor=corredor))
+            .order_by("codigo").values_list("codigo", flat=True).distinct())
+
+
+@rol_requerido(CONSULTOR, OPERADOR, SUPERVISOR)
+def mantenedor(request):
+    filtros, consulta = _consulta_filtrada(request)
     pagina = Paginator(consulta, POR_PAGINA).get_page(request.GET.get("pagina"))
+    modo = request.GET.get("columnas", "valor")
+    if modo not in MODOS_COLUMNAS:
+        modo = "valor"
+    columnas = _columnas_visibles(modo, pagina.object_list)
+    filas = [(cal, [getattr(cal, campo_factor(n)) for n in columnas]) for cal in pagina.object_list]
+
+    def enlace(**cambios):
+        parametros = request.GET.copy()
+        parametros.pop("pagina", None)
+        for clave, valor in cambios.items():
+            parametros[clave] = valor
+        return parametros.urlencode()
+
+    orden = _orden(request)
+    encabezados = []
+    for clave, titulo in (("ejercicio", "Ejercicio"), ("instrumento", "Instrumento"), ("secuencia", "Secuencia"),
+                          ("fecha", "Fecha de pago"), ("origen", "Origen")):
+        actual = orden.lstrip("-") == clave
+        siguiente = clave if actual and orden.startswith("-") else ("-" + clave if actual else clave)
+        encabezados.append({
+            "clave": clave, "titulo": titulo, "url": "?" + enlace(orden=siguiente),
+            "estado": ("descending" if orden.startswith("-") else "ascending") if actual else "none",
+        })
+
     parametros = request.GET.copy()
     parametros.pop("pagina", None)
     return render(request, "calificaciones/mantenedor.html", {
         "filtros": filtros,
         "pagina": pagina,
-        "columnas": list(COLUMNAS),
+        "filas": filas,
+        "columnas": columnas,
         "nombres_columnas": NOMBRES_COLUMNAS,
+        "modo_columnas": modo,
+        "modos_columnas": [(clave, texto, "?" + enlace(columnas=clave)) for clave, texto in MODOS_COLUMNAS.items()],
+        "encabezados": {e["clave"]: e for e in encabezados},
+        "instrumentos": _instrumentos_sugeridos(corredor_de(request)),
         "puede_editar": request.user.rol == OPERADOR,
         "parametros": parametros.urlencode(),
+        "url_exportar": "?" + enlace(),
         "mensaje_sin_resultados": MENSAJE_SIN_RESULTADOS,
+    })
+
+
+def _celda_csv(valor):
+    texto = "" if valor is None else str(valor)
+    return "'" + texto if texto.startswith(("=", "+", "-", "@")) else texto
+
+
+@rol_requerido(CONSULTOR, OPERADOR, SUPERVISOR)
+def exportar(request):
+    """La grilla filtrada, completa, en CSV para Excel (UTF-8 con BOM, «;» y coma decimal)."""
+    _, consulta = _consulta_filtrada(request)
+    respuesta = HttpResponse(content_type="text/csv; charset=utf-8")
+    respuesta["Content-Disposition"] = f'attachment; filename="calificaciones_{date.today():%Y%m%d}.csv"'
+    respuesta.write("\ufeff")
+    escritor = csv.writer(respuesta, delimiter=";")
+    escritor.writerow(["ejercicio", "mercado", "instrumento", "secuencia", "fecha_pago", "origen",
+                       "numero_dividendo", "descripcion"] + [f"factor_{n}" for n in COLUMNAS])
+    for cal in consulta[:MAXIMO_EXPORTACION]:
+        evento = cal.evento
+        escritor.writerow(
+            [evento.ejercicio, MERCADO_CODIGO.get(evento.instrumento.mercado, ""), _celda_csv(evento.instrumento.codigo),
+             evento.secuencia_evento, f"{cal.fecha_pago:%d-%m-%Y}", cal.get_origen_display(), cal.numero_dividendo,
+             _celda_csv(cal.descripcion)]
+            + [format(getattr(cal, campo_factor(n)), "f").replace(".", ",") for n in COLUMNAS]
+        )
+    return respuesta
+
+
+@rol_requerido(CONSULTOR, OPERADOR, SUPERVISOR)
+def detalle(request, pk):
+    """Todos los datos de una calificación (propia o de la Bolsa), con montos y factores 8 a 37."""
+    calificacion = servicios.calificacion_visible(corredor_de(request), pk)
+    if calificacion is None:
+        return denegar(request, llave=f"calificacion id={pk}", forma="MANUAL")
+    montos = calificacion.montos()
+    columnas = [{"n": n, "nombre": NOMBRES_COLUMNAS[n], "monto": montos[n], "factor": getattr(calificacion, campo_factor(n))}
+                for n in COLUMNAS]
+    return render(request, "calificaciones/detalle.html", {
+        "cal": calificacion,
+        "columnas": columnas,
+        "tiene_montos": any(m is not None for m in montos.values()),
+        "suma": suma_8_19(calificacion.factores()),
+        "puede_editar": request.user.rol == OPERADOR,
     })
 
 
@@ -145,6 +262,8 @@ def _paso1_inicial(estado):
     inicial = dict(estado.get("paso1") or {})
     inicial.setdefault("isfut", "0")
     inicial.setdefault("ejercicio", date.today().year - 1)  # la DJ 1948 informa el año anterior
+    if inicial.get("fecha_pago"):
+        inicial["fecha_pago"] = date.fromisoformat(inicial["fecha_pago"]).strftime("%d-%m-%Y")
     return inicial
 
 
@@ -156,13 +275,16 @@ def paso1(request):
     corredor = corredor_de(request)
     llave_fija = estado["modo"] == "modificar"
     inicial = _paso1_inicial(estado)
+    duplicada_id = None
     if request.method == "POST":
         form = Paso1Form(request.POST, initial=inicial, llave_fija=llave_fija)
         if form.is_valid():
             datos = form.cleaned_data
-            if not llave_fija and servicios.existe_calificacion_propia(
-                    corredor, datos["mercado"], datos["instrumento"], datos["ejercicio"], datos["secuencia"]):
+            existente = None if llave_fija else servicios.calificacion_propia_existente(
+                corredor, datos["mercado"], datos["instrumento"], datos["ejercicio"], datos["secuencia"])
+            if existente is not None:
                 form.add_error("secuencia", servicios.MENSAJE_DUPLICADO)
+                duplicada_id = existente.pk
             else:
                 estado["paso1"] = {
                     "mercado": datos["mercado"],
@@ -186,7 +308,7 @@ def paso1(request):
         instrumento_nuevo = servicios.buscar_instrumento(
             corredor, form.cleaned_data["mercado"], form.cleaned_data["instrumento"]) is None
     contexto = _contexto_base(estado)
-    contexto.update({"form": form, "paso": 1, "instrumento_nuevo": instrumento_nuevo})
+    contexto.update({"form": form, "paso": 1, "instrumento_nuevo": instrumento_nuevo, "duplicada_id": duplicada_id})
     return render(request, "calificaciones/ingreso_paso1.html", contexto)
 
 
@@ -272,6 +394,7 @@ def paso3(request):
     inicial = {f"f{n}": v for n, v in estado["factores"].items()}
     form = FactoresForm(request.POST or None, initial=inicial)
     errores = []
+    duplicada_id = None
     if request.method == "POST" and form.is_valid():
         factores = form.valores()
         estado["factores"] = _textos(factores)
@@ -297,6 +420,10 @@ def paso3(request):
                     mensaje = "Calificación grabada."
             except servicios.ErrorGrabacion as error:
                 errores = [str(error)]
+                if str(error) == servicios.MENSAJE_DUPLICADO:
+                    existente = servicios.calificacion_propia_existente(
+                        corredor, datos["mercado"], datos["instrumento"], datos["ejercicio"], datos["secuencia"])
+                    duplicada_id = existente.pk if existente else None
             else:
                 request.session.pop(CLAVE_SESION, None)
                 messages.success(request, mensaje)
@@ -319,6 +446,7 @@ def paso3(request):
         "suma": suma,
         "suma_supera": suma > 1,
         "errores": errores,
+        "duplicada_id": duplicada_id,
         "instrumento_nuevo": instrumento_nuevo,
         "destacados": [(n, factores_vista[n]) for n in COLUMNAS if factores_vista[n]],
     })

@@ -8,11 +8,13 @@
   <div class="row g-3 align-items-end">
     <div class="col-12 col-sm-6 col-lg-2">
       <label for="id_desde" class="form-label">Desde</label>
-      <input type="date" name="desde" id="id_desde" class="form-control" value="{{ filtros.desde.value|default_if_none:'' }}">
+      <input type="text" name="desde" id="id_desde" class="form-control fecha-cl {% if filtros.desde.errors %}is-invalid{% endif %}" value="{{ filtros.desde.value|default_if_none:'' }}"
+             placeholder="DD-MM-AAAA" inputmode="numeric" maxlength="10" autocomplete="off">
+      {% for e in filtros.desde.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
     </div>
     <div class="col-12 col-sm-6 col-lg-2">
       <label for="id_hasta" class="form-label">Hasta</label>
-      <input type="date" name="hasta" id="id_hasta" class="form-control {% if filtros.hasta.errors %}is-invalid{% endif %}" value="{{ filtros.hasta.value|default_if_none:'' }}">
+      <input type="text" name="hasta" id="id_hasta" placeholder="DD-MM-AAAA" inputmode="numeric" maxlength="10" autocomplete="off" class="form-control fecha-cl {% if filtros.hasta.errors %}is-invalid{% endif %}" value="{{ filtros.hasta.value|default_if_none:'' }}">
       {% for e in filtros.hasta.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
     </div>
     <div class="col-12 col-sm-6 col-lg-3">
@@ -54,18 +56,37 @@
         <td>{{ e.get_forma_display }}{% if e.carga_id %} · carga {{ e.carga_id }}{% endif %}</td>
         <td class="font-monospace small">{{ e.llave_registro }}</td>
         <td>
-          {% if e.anterior_texto or e.nuevo_texto %}
+          {% if e.cambios %}
           <button class="btn btn-sm btn-outline-nuam" type="button" data-bs-toggle="collapse" data-bs-target="#detalle{{ e.id }}"
-                  aria-expanded="false" aria-controls="detalle{{ e.id }}">Ver antes y después</button>
+                  aria-expanded="false" aria-controls="detalle{{ e.id }}">
+            {% if e.modificados %}Ver cambios ({{ e.modificados|length }}){% else %}Ver datos{% endif %}</button>
           {% else %}—{% endif %}
         </td>
       </tr>
-      {% if e.anterior_texto or e.nuevo_texto %}
+      {% if e.cambios %}
       <tr class="collapse" id="detalle{{ e.id }}">
-        <td colspan="6">
-          <div class="row g-2">
-            <div class="col-12 col-md-6"><div class="small fw-semibold">Valor anterior</div><pre class="small p-2 rounded mb-0 bloque-json">{{ e.anterior_texto|default:"—" }}</pre></div>
-            <div class="col-12 col-md-6"><div class="small fw-semibold">Valor nuevo</div><pre class="small p-2 rounded mb-0 bloque-json">{{ e.nuevo_texto|default:"—" }}</pre></div>
+        <td colspan="6" class="p-0">
+          <div class="p-3 detalle-log">
+            {% if e.modificados %}
+              <table class="table table-sm mb-2 tabla-cambios">
+                <caption class="visually-hidden">Campos que cambiaron</caption>
+                <thead><tr><th scope="col">Campo</th><th scope="col" class="text-end">Antes</th><th scope="col" class="text-end">Después</th></tr></thead>
+                <tbody>{% for c in e.modificados %}<tr class="fila-cambio"><th scope="row" class="fw-medium">{{ c.campo }}</th><td class="text-end valor-antes">{{ c.antes }}</td><td class="text-end valor-despues">{{ c.despues }}</td></tr>{% endfor %}</tbody>
+              </table>
+              <details class="small">
+                <summary>Ver todos los campos ({{ e.cambios|length }})</summary>
+                <table class="table table-sm mt-2 mb-0 tabla-cambios">
+                  <thead><tr><th scope="col">Campo</th><th scope="col" class="text-end">Antes</th><th scope="col" class="text-end">Después</th></tr></thead>
+                  <tbody>{% for c in e.cambios %}<tr {% if c.cambio %}class="fila-cambio"{% endif %}><th scope="row" class="fw-normal">{{ c.campo }}</th><td class="text-end">{{ c.antes }}</td><td class="text-end">{{ c.despues }}</td></tr>{% endfor %}</tbody>
+                </table>
+              </details>
+            {% else %}
+              <p class="small text-secondary mb-2">{% if e.accion == "ELIMINACION" %}Datos que tenía la calificación eliminada{% elif e.accion == "MODIFICACION" or e.accion == "ACTUALIZACION" %}Sin cambios en los valores{% else %}Datos registrados{% endif %} (se omiten los factores en cero).</p>
+              <table class="table table-sm mb-0 tabla-cambios">
+                <thead><tr><th scope="col">Campo</th><th scope="col" class="text-end">Valor</th></tr></thead>
+                <tbody>{% for c in e.cambios %}<tr><th scope="row" class="fw-normal">{{ c.campo }}</th><td class="text-end">{% if c.antes %}{{ c.antes }}{% else %}{{ c.despues }}{% endif %}</td></tr>{% endfor %}</tbody>
+              </table>
+            {% endif %}
           </div>
         </td>
       </tr>
@@ -87,3 +108,4 @@
 <div class="tarjeta text-center text-secondary" role="status">No se encontraron registros para los filtros seleccionados</div>
 {% endif %}
 {% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/fechas.js' %}"></script>{% endblock %}

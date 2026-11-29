@@ -7,13 +7,29 @@
     <h1 class="h3 titulo-pagina mb-1">Calificaciones tributarias</h1>
     <p class="subtitulo mb-0">Se muestra la calificación vigente de cada evento: la de su corredor si existe; si no, la de la Bolsa.</p>
   </div>
-  {% if puede_editar %}
-  <div class="d-flex gap-2">
+  <div class="d-flex flex-wrap gap-2">
+    <button type="button" class="btn btn-outline-nuam" data-ayuda="mostrar" aria-controls="ayudaGrilla">¿Cómo leer la grilla?</button>
+    {% if puede_editar %}
     <a class="btn btn-outline-nuam" href="{% url 'carga_masiva:subir' %}">Carga masiva</a>
     <a class="btn btn-nuam" href="{% url 'calificaciones:ingresar' %}">+ Nueva calificación</a>
+    {% endif %}
   </div>
-  {% endif %}
 </div>
+
+<section id="ayudaGrilla" class="tarjeta ayuda mb-3" hidden aria-labelledby="tituloAyuda">
+  <div class="d-flex justify-content-between align-items-start gap-2">
+    <h2 class="h6 mb-2" id="tituloAyuda">Cómo leer la grilla</h2>
+    <button type="button" class="btn-close" data-ayuda="ocultar" aria-label="Cerrar la ayuda"></button>
+  </div>
+  <ul class="small mb-2 ps-3">
+    <li>Cada fila es un evento de capital. Se muestra la calificación <strong>vigente</strong>: la de su corredor si existe; si no, la publicada por la Bolsa.</li>
+    <li>Origen: <span class="etiqueta-origen origen-BOLSA">Bolsa</span> la publicó la Bolsa (solo lectura; al modificarla se crea una copia de su corredor y la original no cambia) ·
+      <span class="etiqueta-origen origen-MANUAL">Manual</span> ingresada en pantalla ·
+      <span class="etiqueta-origen origen-ARCHIVO">Archivo</span> vino de una carga masiva.</li>
+    <li>Los factores tienen 8 decimales y la suma de las columnas 8 a 19 nunca supera 1. Use «Columnas» para ver solo las que tienen valor, las 8 a 19 o todas, y «Ver detalle» para ver una calificación completa.</li>
+  </ul>
+  <button type="button" class="btn btn-sm btn-nuam" data-ayuda="ocultar">Entendido</button>
+</section>
 
 <form method="get" class="tarjeta mb-3" aria-label="Filtros de búsqueda">
   <div class="row g-3 align-items-end">
@@ -41,10 +57,14 @@
     </div>
     <div class="col-12 col-sm-6 col-lg-3">
       <label for="{{ filtros.instrumento.id_for_label }}" class="form-label">Instrumento <span class="text-secondary fw-normal">(opcional)</span></label>
-      <input type="text" name="instrumento" id="{{ filtros.instrumento.id_for_label }}" class="form-control"
-             value="{{ filtros.instrumento.value|default_if_none:'' }}" maxlength="50">
+      <input type="text" name="instrumento" id="{{ filtros.instrumento.id_for_label }}" class="form-control text-uppercase {% if filtros.instrumento.errors %}is-invalid{% endif %}"
+             value="{{ filtros.instrumento.value|default_if_none:'' }}" maxlength="50" list="listaInstrumentos" autocomplete="off">
+      <datalist id="listaInstrumentos">{% for codigo in instrumentos %}<option value="{{ codigo }}">{% endfor %}</datalist>
+      {% for e in filtros.instrumento.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
     </div>
     <div class="col-12 col-lg-2 d-flex flex-wrap gap-2">
+      {% if request.GET.columnas %}<input type="hidden" name="columnas" value="{{ modo_columnas }}">{% endif %}
+      {% if request.GET.orden %}<input type="hidden" name="orden" value="{{ request.GET.orden }}">{% endif %}
       <button type="submit" class="btn btn-nuam flex-fill">Buscar</button>
       <a href="{% url 'calificaciones:mantenedor' %}" class="btn btn-outline-nuam flex-fill">Limpiar</a>
     </div>
@@ -52,24 +72,34 @@
 </form>
 
 {% if pagina.object_list %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+  <div class="btn-group btn-group-sm" role="group" aria-label="Columnas de factores visibles">
+    <span class="align-self-center small text-secondary me-2">Columnas:</span>
+    {% for clave, texto, url in modos_columnas %}
+      <a href="{{ url }}" class="btn btn-outline-nuam {% if clave == modo_columnas %}active{% endif %}"
+         {% if clave == modo_columnas %}aria-current="true"{% endif %}>{{ texto }}</a>
+    {% endfor %}
+  </div>
+  <a class="btn btn-sm btn-outline-nuam" href="{% url 'calificaciones:exportar' %}{{ url_exportar }}">Exportar CSV</a>
+</div>
 <div class="grilla-contenedor">
   <table class="table grilla align-middle">
     <caption class="visually-hidden">Calificaciones vigentes con sus factores 8 a 37</caption>
     <thead>
       <tr>
-        <th scope="col" class="fijo fijo-1">Ejercicio</th>
-        <th scope="col" class="fijo fijo-2">Instrumento</th>
-        <th scope="col" class="fijo fijo-3 num">Secuencia</th>
-        <th scope="col">Fecha de pago</th>
+        <th scope="col" class="fijo fijo-1" aria-sort="{{ encabezados.ejercicio.estado }}"><a class="orden" href="{{ encabezados.ejercicio.url }}">{{ encabezados.ejercicio.titulo }}<span class="flecha" aria-hidden="true">{% if encabezados.ejercicio.estado == "ascending" %}▲{% elif encabezados.ejercicio.estado == "descending" %}▼{% endif %}</span></a></th>
+        <th scope="col" class="fijo fijo-2" aria-sort="{{ encabezados.instrumento.estado }}"><a class="orden" href="{{ encabezados.instrumento.url }}">{{ encabezados.instrumento.titulo }}<span class="flecha" aria-hidden="true">{% if encabezados.instrumento.estado == "ascending" %}▲{% elif encabezados.instrumento.estado == "descending" %}▼{% endif %}</span></a></th>
+        <th scope="col" class="fijo fijo-3 num" aria-sort="{{ encabezados.secuencia.estado }}"><a class="orden" href="{{ encabezados.secuencia.url }}">{{ encabezados.secuencia.titulo }}<span class="flecha" aria-hidden="true">{% if encabezados.secuencia.estado == "ascending" %}▲{% elif encabezados.secuencia.estado == "descending" %}▼{% endif %}</span></a></th>
+        <th scope="col" class="" aria-sort="{{ encabezados.fecha.estado }}"><a class="orden" href="{{ encabezados.fecha.url }}">{{ encabezados.fecha.titulo }}<span class="flecha" aria-hidden="true">{% if encabezados.fecha.estado == "ascending" %}▲{% elif encabezados.fecha.estado == "descending" %}▼{% endif %}</span></a></th>
         <th scope="col">Descripción</th>
         <th scope="col">ISFUT</th>
-        <th scope="col">Origen</th>
+        <th scope="col" class="" aria-sort="{{ encabezados.origen.estado }}"><a class="orden" href="{{ encabezados.origen.url }}">{{ encabezados.origen.titulo }}<span class="flecha" aria-hidden="true">{% if encabezados.origen.estado == "ascending" %}▲{% elif encabezados.origen.estado == "descending" %}▼{% endif %}</span></a></th>
         {% for n in columnas %}<th scope="col" class="num" title="{{ nombres_columnas|obtener:n }}">Factor {{ n }}</th>{% endfor %}
-        {% if puede_editar %}<th scope="col">Acciones</th>{% endif %}
+        <th scope="col">Acciones</th>
       </tr>
     </thead>
     <tbody>
-      {% for cal in pagina.object_list %}
+      {% for cal, factores in filas %}
       <tr>
         <td class="fijo fijo-1">{{ cal.evento.ejercicio }}</td>
         <th scope="row" class="fijo fijo-2">{{ cal.evento.instrumento.codigo }}
@@ -79,18 +109,19 @@
         <td class="text-truncate celda-descripcion">{{ cal.descripcion|default:"" }}</td>
         <td>{{ cal.isfut|yesno:"Sí,No" }}</td>
         <td><span class="etiqueta-origen origen-{{ cal.origen }}">{% if cal.origen == "BOLSA" %}<span aria-hidden="true">&#128274;</span> {% endif %}{{ cal.get_origen_display }}</span></td>
-        {% for f in cal.lista_factores %}<td class="num">{{ f|decimal_cl }}</td>{% endfor %}
-        {% if puede_editar %}
+        {% for f in factores %}<td class="num">{{ f|decimal_cl }}</td>{% endfor %}
         <td class="text-nowrap">
-          <a href="{% url 'calificaciones:modificar' cal.id %}" class="fw-medium">Modificar</a>
+          <a href="{% url 'calificaciones:detalle' cal.id %}" class="fw-medium">Ver detalle</a>
+          {% if puede_editar %}
+          <a href="{% url 'calificaciones:modificar' cal.id %}" class="fw-medium ms-2">Modificar</a>
           {% if cal.corredor_id %}
             <button type="button" class="btn btn-link link-eliminar p-0 ms-2 align-baseline"
                     data-bs-toggle="modal" data-bs-target="#modalEliminar"
                     data-url="{% url 'calificaciones:eliminar' cal.id %}"
                     data-descripcion="{{ cal.evento.instrumento.codigo }} · ejercicio {{ cal.evento.ejercicio }} · secuencia {{ cal.evento.secuencia_evento|miles_cl }}">Eliminar</button>
           {% endif %}
+          {% endif %}
         </td>
-        {% endif %}
       </tr>
       {% endfor %}
     </tbody>

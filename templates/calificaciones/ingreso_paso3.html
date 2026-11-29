@@ -4,7 +4,7 @@
 {% block contenido %}
 <div class="mx-auto ancho-60">
   {% include "calificaciones/_encabezado_ingreso.html" %}
-  <form method="post" class="tarjeta" novalidate id="formPaso3">
+  <form method="post" class="tarjeta" novalidate id="formPaso3" data-procesando="Grabando…">
     {% csrf_token %}
     <h2 class="h5 mb-3">Revisar y grabar</h2>
 
@@ -26,7 +26,8 @@
       </div>
     </div>
 
-    {% for e in errores %}<div class="alert alert-danger" role="alert">{{ e }}</div>{% endfor %}
+    {% for e in errores %}<div class="alert alert-danger" role="alert">{{ e }}
+      {% if duplicada_id %}<a class="alert-link ms-1" href="{% url 'calificaciones:modificar' duplicada_id %}">Modificar la existente</a>{% endif %}</div>{% endfor %}
     {% if form.errors %}<div class="alert alert-danger" role="alert">Revise los factores marcados.</div>{% endif %}
     {% if instrumento_nuevo %}<div class="alert alert-info small" role="status">El instrumento {{ resumen.instrumento }} no está inscrito en la Bolsa: se registrará como instrumento local de su corredor.</div>{% endif %}
     {% if modo == "nuevo" %}<div class="alert alert-warning small" role="status">Si esta calificación reemplaza una de la Bolsa, se creará una copia de su corredor; la calificación de la Bolsa no cambia.</div>{% endif %}
@@ -63,4 +64,4 @@
   </form>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/suma_factores.js' %}"></script>{% endblock %}
+{% block scripts %}<script src="{% static 'js/suma_factores.js' %}"></script><script src="{% static 'js/procesando.js' %}"></script>{% endblock %}
