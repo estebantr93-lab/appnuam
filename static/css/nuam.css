@@ -57,6 +57,12 @@ a:hover { color: var(--nuam-texto); }
 .btn-acceso:hover, .btn-acceso:focus, .btn-acceso[aria-expanded="true"] { background: var(--nuam-naranjo);
   border-color: var(--nuam-naranjo); color: var(--nuam-negro); }
 
+/* Aviso de cierre de sesión por inactividad (bajo la barra) */
+.aviso-sesion { background: var(--nuam-naranjo-suave); color: var(--nuam-texto); border-bottom: 1px solid var(--nuam-naranjo);
+  font-size: .9rem; position: sticky; top: 0; z-index: 1030; }
+.aviso-sesion.expirada { background: #FDECEC; border-bottom-color: var(--nuam-rojo); }
+html.modo-oscuro .aviso-sesion.expirada { background: #3A1614; }
+
 /* Pie */
 .pie { color: var(--nuam-texto-suave); border-top: 1px solid var(--nuam-borde); background: var(--nuam-superficie); }
 
@@ -185,6 +191,14 @@ html.alto-contraste .etiqueta-origen { background: #FFFFFF; color: #000000; bord
 html.alto-contraste .grilla thead th { background: #000000; color: #FFFFFF; }
 html.alto-contraste .barra-nuam .nav-link.active, html.alto-contraste .login-titulo span { color: #FFFFFF; text-decoration: underline; }
 html.alto-contraste :focus-visible { outline: 4px solid #000000; box-shadow: 0 0 0 6px #FFFFFF; }
+
+/* Gestión de usuarios: mismas columnas en todos los grupos */
+.tabla-usuarios { table-layout: fixed; min-width: 36rem; }
+.tabla-usuarios .col-usuario { width: 34%; }
+.tabla-usuarios .col-rol { width: 22%; }
+.tabla-usuarios .col-estado { width: 22%; }
+.tabla-usuarios .col-acciones { width: 22%; }
+.tabla-usuarios th, .tabla-usuarios td { overflow-wrap: anywhere; }
 
 /* Encabezados de tablas secundarias (sin la clase clara de Bootstrap, para que sigan el tema) */
 .table > thead.encabezado-tabla th { background: var(--nuam-encabezado-tabla); color: var(--nuam-texto); }

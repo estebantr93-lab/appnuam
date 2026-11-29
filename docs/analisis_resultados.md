@@ -8,7 +8,7 @@ métricas de `docs/plan_pruebas.md`.
 
 | Conjunto | Esperado | Obtenido | Estado |
 |---|---|---|---|
-| Pruebas automáticas | 108 aprobadas | 108 aprobadas | Cumple |
+| Pruebas automáticas | 121 aprobadas | 121 aprobadas | Cumple |
 | Pruebas del esquema P1 a P14 | 14 con el resultado indicado en el SQL | 14 | Cumple |
 | Filas de los CSV de prueba | 29 con el resultado de la tabla | 29 | Cumple |
 | Ejemplo del HDU | 0,52277431 · 0,17400052 · 0 · 0,30322517 · 0,19335488 · 0,04294924; suma 1,00000000 | Idéntico | Cumple |
@@ -40,6 +40,10 @@ cuando correspondía, se corrigió el código y se agregó una prueba de regresi
 | D-14 | Prueba PS-09 y revisión del login | Caracteres especiales rechazados por formato | El instrumento solo se rechazaba por «no existe»; la descripción aceptaba caracteres de control; el login aceptaba cualquier usuario | No había reglas de formato para esos textos | Reglas compartidas en `calificaciones/validadores.py` y en el login | Corregida; PS-06 y PS-09 |
 | D-15 | Al aplicar D-13 | Los factores en cero viajan entre pasos | «0E-8» guardado en la sesión no se podía volver a leer | `str()` de un `Decimal` cero con exponente (mismo origen que D-02) | `format(valor, "f")` al guardar en la sesión | Corregida; toda la suite |
 | D-16 | Uso real (celular) | «Alumno@inacap.cl» entra | Rechazado y, tras 5 intentos, cuenta bloqueada | El usuario distinguía mayúsculas y el teclado del celular pone la primera | El usuario se compara en minúsculas y sin espacios; el campo desactiva las mayúsculas automáticas | Corregida |
+
+| D-17 | Revisión con el equipo | Cada usuario puede cambiar su contraseña | No existía la opción | No estaba en el alcance inicial | Pantalla «Cambiar contraseña» con reglas (10 caracteres, letras y números, no común, distinta del usuario y de la actual) y registro en el log | Corregida; PS-11 |
+| D-18 | Prueba del navegador (PS-12) | Tras «No volver a mostrar», la opción de «Aa» aparece desactivada | Seguía marcada como activa | El menú no releía la preferencia guardada por otro script | Se relee al abrir el menú | Corregida |
+| D-19 | Prueba PS-11 | Si la nueva es igual a la actual, siempre se avisa | El aviso no salía si otra regla también fallaba | Django quita el campo de los datos limpios al primer error | Se compara con el texto enviado | Corregida |
 
 ### Resultado que parece discrepancia y no lo es
 

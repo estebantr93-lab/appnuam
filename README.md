@@ -237,6 +237,15 @@ Todos usan la contraseña definida en `SEED_PASSWORD` (en `.env.example`: `cambi
 
 La cuenta se bloquea al quinto intento fallido; solo `admin_nuam` la reactiva.
 
+Cada usuario puede cambiar su contraseña desde el menú de la cuenta (su nombre, arriba a la derecha) →
+**Cambiar contraseña**: mínimo 10 caracteres, con letras y números, distinta de la actual y del usuario,
+y que no sea común. El cambio queda en el log (sin la contraseña). Ojo: al reiniciar el contenedor
+(`docker compose restart app`) o ejecutar `cargar_datos_prueba`, los **usuarios de prueba** vuelven a la
+contraseña de `SEED_PASSWORD`; así se recuperan cuentas de prueba bloqueadas u olvidadas.
+
+La sesión se cierra tras 15 minutos sin actividad. Dos minutos antes aparece un aviso bajo la barra con
+«Seguir conectado» y «No volver a mostrar» (se vuelve a activar en el botón «Aa» del pie).
+
 ## 6. Pruebas
 
 ```bash

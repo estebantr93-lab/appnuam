@@ -1,6 +1,7 @@
 """Gestión de usuarios (solo ADMINISTRADOR): reactivar cuentas bloqueadas y activar o desactivar."""
 from django.contrib import messages
 from django.db import transaction
+from django.db.models import F
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
@@ -16,7 +17,9 @@ def _estado(usuario):
 
 @rol_requerido(ADMINISTRADOR)
 def lista(request):
-    usuarios = Usuario.objects.select_related("corredor").order_by("corredor__nombre", "nombre_usuario")
+    # Ordenados por corredor (los de nuam al final) para mostrarlos agrupados, sin repetir el corredor por fila.
+    usuarios = Usuario.objects.select_related("corredor").order_by(
+        F("corredor__nombre").asc(nulls_last=True), "rol", "nombre_usuario")
     return render(request, "core/usuarios.html", {"usuarios": usuarios})
 
 

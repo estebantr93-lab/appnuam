@@ -15,6 +15,9 @@
     <li><hr class="dropdown-divider"></li>
     <li><button type="button" class="dropdown-item" data-acceso="contraste" aria-pressed="false">Alto contraste</button></li>
     <li><button type="button" class="dropdown-item" data-acceso="subrayado" aria-pressed="false">Subrayar enlaces</button></li>
+    {% if user.is_authenticated %}
+    <li><button type="button" class="dropdown-item" data-acceso="aviso-sesion" aria-pressed="true">Avisar antes del cierre de sesión</button></li>
+    {% endif %}
     <li><hr class="dropdown-divider"></li>
     <li><button type="button" class="dropdown-item" data-acceso="restablecer">Restablecer</button></li>
   </ul>

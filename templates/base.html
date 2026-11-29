@@ -71,7 +71,7 @@
                 <li><a class="dropdown-item" href="{% url 'calificaciones:mantenedor' %}">Buscar calificaciones</a></li>
               {% endif %}
               <li><hr class="dropdown-divider"></li>
-              <li class="px-3 pb-1 small text-secondary">La sesión se cierra tras 15 minutos sin actividad.</li>
+              <li><a class="dropdown-item" href="{% url 'core:cambiar_contrasena' %}">Cambiar contraseña</a></li>
               <li>
                 <form method="post" action="{% url 'core:logout' %}" class="m-0">
                   {% csrf_token %}
@@ -83,6 +83,16 @@
         </div>
       </div>
     </nav>
+    <div id="avisoSesion" class="aviso-sesion" hidden role="alert"
+         data-duracion="{{ duracion_sesion }}" data-aviso="{{ aviso_sesion }}"
+         data-url-renovar="{% url 'core:renovar_sesion' %}" data-url-login="{% url 'core:login' %}">
+      <div class="container-xl px-3 px-lg-4 d-flex flex-wrap align-items-center gap-2 py-2">
+        <span class="flex-grow-1" data-mensaje-sesion>Su sesión se cerrará pronto por inactividad.</span>
+        <button type="button" class="btn btn-sm btn-nuam" data-sesion="seguir">Seguir conectado</button>
+        <button type="button" class="btn btn-sm btn-link p-0" data-sesion="desactivar">No volver a mostrar</button>
+      </div>
+      {% csrf_token %}
+    </div>
   </header>
 
   <main id="contenido" class="container-xl py-4 px-3 px-lg-4" tabindex="-1">
@@ -108,6 +118,7 @@
 {% endblock %}
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+{% if user.is_authenticated %}<script src="{% static 'js/sesion.js' %}"></script>{% endif %}
 {% block scripts %}{% endblock %}
 </body>
 </html>

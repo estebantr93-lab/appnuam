@@ -60,7 +60,10 @@ Lineamientos estéticos y funcionales aplicados en todas las pantallas:
   prototipo de la EVA 2; encabezado y menú comunes según el rol. Contraste WCAG AA verificado: el
   naranjo de relleno va con texto negro (6,6:1), el naranjo como texto usa #B13A00 sobre blanco (6,0:1).
 - Barra superior con un solo menú de cuenta (inicial y nombre del usuario): muestra rol y corredor,
-  accesos directos según el rol, el aviso de cierre por inactividad y «Cerrar sesión».
+  accesos directos según el rol, «Cambiar contraseña» y «Cerrar sesión».
+- Aviso de cierre por inactividad como notificación bajo la barra, solo cuando faltan 2 minutos, con
+  cuenta regresiva, «Seguir conectado» y «No volver a mostrar».
+- Gestión de usuarios agrupada por corredor (sin repetir el corredor en cada fila).
 - Botón de modo oscuro en el pie de todas las pantallas (sigue la preferencia del sistema si la persona no
   ha elegido). Paleta oscura con contraste AA: texto #F2F2F0 sobre #1E1E1E (14,9:1) y naranjo #FF8A3D (7,1:1).
 - Opciones de accesibilidad en el pie de todas las pantallas, incluido el login (botón «Aa»): texto más grande o más pequeño,
@@ -126,7 +129,7 @@ permite simularlo en local con Docker.
 | A03 Inyección | ORM y SQL parametrizado (nunca SQL concatenado); celdas CSV que empiezan con `= + - @` se neutralizan; plantillas con escape automático | `auditoria/servicios.py`, `carga_masiva/validacion.py` | PS-02 |
 | A04 Diseño inseguro | Validación siempre en el servidor (la pantalla solo ayuda); la llave no se puede cambiar al modificar; carga todo o nada | `calificaciones/`, `carga_masiva/` | C11-2 con POST directo, `test_la_llave_no_cambia` |
 | A05 Configuración insegura | `DEBUG=False` fuera de local, CSP sin `unsafe-inline`, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` | `core/seguridad.py`, settings | PS-04 |
-| A07 Fallas de autenticación | Bloqueo al quinto intento (solo el administrador reactiva), mensaje genérico, mismo costo de hash si el usuario no existe, sesión de 15 minutos, cookie HttpOnly y SameSite | `core/views.py` | PS-03, PS-05 |
+| A07 Fallas de autenticación | Cambio de contraseña con reglas (10 caracteres, letras y números, no común, distinta del usuario y de la actual), bloqueo al quinto intento (solo el administrador reactiva), mensaje genérico, mismo costo de hash si el usuario no existe, sesión de 15 minutos, cookie HttpOnly y SameSite | `core/views.py` | PS-03, PS-05 |
 | A08 Integridad de datos | Bootstrap con versión fija e integridad SRI; hash SHA-256 de cada archivo cargado; CSRF en todo formulario | plantillas, `carga_masiva/servicios.py` | PS-04 |
 | A09 Registro y monitoreo | Log de auditoría de solo inserción (sin UPDATE ni DELETE para la app) y logs técnicos con código de incidente | `auditoria/`, `core/errores.py` | P9, LT-01 |
 | Mínimo privilegio en la base | La app usa `app_mantenedor`; la Bolsa usa `app_bolsa_sim`; solo `migrate` usa el usuario dueño | `core/db.py` | P1 a P14 |

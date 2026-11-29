@@ -33,6 +33,7 @@
   function actualizarMenu() {
     document.querySelectorAll("[data-acceso='contraste']").forEach((b) => b.setAttribute("aria-pressed", String(!!pref.contraste)));
     document.querySelectorAll("[data-acceso='subrayado']").forEach((b) => b.setAttribute("aria-pressed", String(!!pref.subrayado)));
+    document.querySelectorAll("[data-acceso='aviso-sesion']").forEach((b) => b.setAttribute("aria-pressed", String(pref.avisoSesion !== false)));
     const oscuro = oscuroActivo(pref);
     document.querySelectorAll("[data-acceso='oscuro']").forEach((b) => {
       b.setAttribute("aria-pressed", String(oscuro));
@@ -50,10 +51,13 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     actualizarMenu();
+    // Otras partes de la página (el aviso de sesión) también guardan preferencias: se releen al abrir el menú.
+    document.addEventListener("show.bs.dropdown", function () { pref = leer(); actualizarMenu(); });
     document.addEventListener("click", function (evento) {
       const boton = evento.target.closest("[data-acceso]");
       if (!boton) return;
       evento.preventDefault();
+      pref = leer();
       const accion = boton.getAttribute("data-acceso");
       if (accion === "mas") pref.texto = Math.min(MAX, (pref.texto || 0) + 1);
       if (accion === "menos") pref.texto = Math.max(MIN, (pref.texto || 0) - 1);
@@ -63,6 +67,7 @@
         if (pref.contraste) { pref.contraste = false; pref.oscuro = true; }
         else { pref.oscuro = !oscuroActivo(pref); }
       }
+      if (accion === "aviso-sesion") pref.avisoSesion = pref.avisoSesion === false;
       if (accion === "restablecer") pref = {};
       guardar(pref);
       aplicar(pref);

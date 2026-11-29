@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titulo %}Cambiar contraseña · nuam{% endblock %}
+{% block contenido %}
+<div class="mx-auto ancho-32">
+  <h1 class="h3 titulo-pagina mb-3">Cambiar contraseña</h1>
+  <form method="post" class="tarjeta" novalidate>
+    {% csrf_token %}
+    {% for e in form.non_field_errors %}<div class="alert alert-danger py-2">{{ e }}</div>{% endfor %}
+    {% for campo in form %}
+      <div class="mb-3">
+        <label for="{{ campo.id_for_label }}" class="form-label">{{ campo.label }}</label>
+        <input type="password" name="{{ campo.html_name }}" id="{{ campo.id_for_label }}"
+               class="form-control {% if campo.errors %}is-invalid{% endif %}" required
+               autocomplete="{% if campo.html_name == 'old_password' %}current-password{% else %}new-password{% endif %}"
+               {% if campo.html_name == 'new_password1' %}aria-describedby="reglasContrasena"{% endif %}>
+        {% for e in campo.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+      </div>
+      {% if campo.html_name == "new_password1" %}
+        <ul id="reglasContrasena" class="small text-secondary ps-3 mb-3">
+          <li>Al menos 10 caracteres, con letras y números.</li>
+          <li>Distinta de su usuario y de la contraseña actual.</li>
+          <li>No puede ser una contraseña común ni solo números.</li>
+        </ul>
+      {% endif %}
+    {% endfor %}
+    <div class="d-flex justify-content-between">
+      <a href="{% url 'core:inicio' %}" class="btn btn-outline-nuam">Cancelar</a>
+      <button type="submit" class="btn btn-nuam">Grabar</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
