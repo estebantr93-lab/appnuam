@@ -1,6 +1,6 @@
 # Matriz de pruebas
 
-Resultados obtenidos con `python manage.py test` (97 pruebas en verde al 27-11-2026) y con
+Resultados obtenidos con `python manage.py test` (108 pruebas en verde al 29-11-2026) y con
 `db/nuam_pruebas_bd.sql` sobre una base recién creada desde `db/nuam_esquema_bd.sql`.
 Cada prueba automática está en `tests_integracion/` con el ID en su nombre. El plan y el protocolo
 están en `docs/plan_pruebas.md`; el análisis de las diferencias encontradas, en
@@ -40,6 +40,11 @@ Usuarios y datos: los de `python manage.py cargar_datos_prueba` (ver README).
 | PF-05 | Eliminar la propia vuelve a la Bolsa | Copia de EMPRESA-HDU y luego eliminarla | La grilla vuelve a mostrar la de la Bolsa (0,52277431) | Pasa | 26-11-2026 | Christian Barrera |
 | PS-04 | Cabeceras de seguridad | Cualquier página con sesión | CSP sin `unsafe-inline`, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`; sin scripts ni estilos incrustados; Bootstrap con SRI | Pasa | 27-11-2026 | Esteban Torres |
 | PS-05 | Cookie de sesión | Login correcto | Cookie HttpOnly, SameSite=Lax y duración de 900 s | Pasa | 27-11-2026 | Diego Monsalve |
+| PS-06 | Login con caracteres no permitidos | `' OR '1'='1`, `<script>`, espacios, 51 caracteres, `ñ`, carácter nulo; contraseñas con inyección | Mensaje genérico, no entra, se muestra escapado; los usuarios inválidos no bloquean cuentas reales | Pasa | 29-11-2026 | Diego Monsalve |
+| PS-07 | Ingreso manual con entradas no válidas | Instrumento con `<`, espacio o `ñ`; secuencia, ejercicio, dividendo, fecha y valor histórico mal escritos; descripción con saltos de línea o carácter nulo; montos `1e3`, `NaN`, `Infinity`, negativos | No avanza de paso; error junto al campo; no graba | Pasa | 29-11-2026 | Christian Barrera |
+| PS-08 | HTML en la descripción | `<b>negrita</b><img src=x>` | Se graba y se muestra como texto escapado | Pasa | 29-11-2026 | Esteban Torres |
+| PS-09 | Carga masiva con caracteres no permitidos | 11 filas: instrumento con `<script>`, inyección o espacio; tabulador en la descripción; `1e3` y HTML en montos; ejercicio, mercado, fecha y secuencia mal escritos | Cada fila con su motivo exacto; una descripción con acentos, símbolos y HTML es válida | Pasa | 29-11-2026 | Christian Barrera |
+| PS-10 | Gestión de usuarios con parámetros manipulados | IDs no numéricos o negativos en la URL, GET en vez de POST, ID inexistente | 404, 405 o redirección sin cambios | Pasa | 29-11-2026 | Tamara Berrios |
 | LT-01 | Error 500 | Vista que falla a propósito, DEBUG=False | Página genérica con código de incidente, sin el detalle; traza con el mismo código en `logs/app.log` | Pasa | 26-11-2026 | Esteban Torres |
 
 ## Pruebas de borde y estrés (`tests_integracion/test_borde_estres.py`)

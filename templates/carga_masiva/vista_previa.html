@@ -58,7 +58,7 @@
     {% if carga.estado == "LISTA" or carga.estado == "CON_ERRORES" %}
     <div class="d-flex gap-2">
       <form method="post" action="{% url 'carga_masiva:cancelar' carga.id %}">{% csrf_token %}
-        <button type="submit" class="btn btn-outline-secondary">Cancelar</button></form>
+        <button type="submit" class="btn btn-outline-nuam">Cancelar</button></form>
       <form method="post" action="{% url 'carga_masiva:grabar' carga.id %}">{% csrf_token %}
         <button type="submit" class="btn btn-nuam" {% if not puede_grabar %}disabled aria-disabled="true"{% endif %}>Grabar</button></form>
     </div>

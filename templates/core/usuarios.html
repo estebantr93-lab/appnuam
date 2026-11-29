@@ -29,7 +29,7 @@
             {% endif %}
             {% if u.id != user.id %}
             <form method="post" action="{% url 'core:cambiar_activo' u.id %}">{% csrf_token %}
-              <button type="submit" class="btn btn-sm btn-outline-secondary">{% if u.is_active %}Desactivar{% else %}Activar{% endif %}</button></form>
+              <button type="submit" class="btn btn-sm btn-outline-nuam">{% if u.is_active %}Desactivar{% else %}Activar{% endif %}</button></form>
             {% endif %}
           </div>
         </td>

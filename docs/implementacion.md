@@ -56,7 +56,12 @@ Cada proceso del negocio tiene su pantalla, basada en el prototipo aprobado en l
 | Administrar cuentas | HU-13 | Usuarios | Administrador nuam |
 
 Lineamientos estéticos y funcionales aplicados en todas las pantallas:
-- Colores y estructura del prototipo (#12355B, #1F4E79, #C8102E), encabezado y menú comunes según el rol.
+- Colores corporativos naranjo, negro y blanco (#FF6B00, #111111, #FFFFFF) sobre la estructura del
+  prototipo de la EVA 2; encabezado y menú comunes según el rol. Contraste WCAG AA verificado: el
+  naranjo de relleno va con texto negro (6,6:1), el naranjo como texto usa #B13A00 sobre blanco (6,0:1).
+- Opciones de accesibilidad en todas las pantallas, incluido el login: texto más grande o más pequeño,
+  alto contraste, subrayar enlaces y restablecer (se recuerdan en el navegador), más el enlace
+  «Saltar al contenido» y respeto a la preferencia de reducir animaciones.
 - Vocabulario del HDU («Grabar», «Calcular», «Buscar») y nombres de columna de la hoja «3.2 Homologacion columnas».
 - Números con coma decimal y 8 decimales, alineados a la derecha (filtros `decimal_cl` y `miles_cl`).
 - Grilla con ejercicio, instrumento y secuencia fijos y desplazamiento horizontal solo dentro de la tabla.

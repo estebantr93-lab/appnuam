@@ -44,9 +44,9 @@
       <input type="text" name="instrumento" id="{{ filtros.instrumento.id_for_label }}" class="form-control"
              value="{{ filtros.instrumento.value|default_if_none:'' }}" maxlength="50">
     </div>
-    <div class="col-12 col-lg-2 d-flex gap-2">
+    <div class="col-12 col-lg-2 d-flex flex-wrap gap-2">
       <button type="submit" class="btn btn-nuam flex-fill">Buscar</button>
-      <a href="{% url 'calificaciones:mantenedor' %}" class="btn btn-outline-secondary flex-fill">Limpiar</a>
+      <a href="{% url 'calificaciones:mantenedor' %}" class="btn btn-outline-nuam flex-fill">Limpiar</a>
     </div>
   </div>
 </form>
@@ -125,7 +125,7 @@
         <p class="mb-0"><strong id="descripcionEliminar"></strong>. La eliminación es definitiva, pero queda registrada en el log de auditoría.</p>
       </div>
       <div class="modal-footer border-0 pt-0">
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-outline-nuam" data-bs-dismiss="modal">Cancelar</button>
         <button type="submit" class="btn btn-eliminar">Eliminar</button>
       </div>
     </form>

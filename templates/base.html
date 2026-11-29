@@ -3,17 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block titulo %}nuam · Calificaciones{% endblock %}</title>
+  <title>{% block titulo %}Calificaciones tributarias · nuam{% endblock %}</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" href="{% static 'css/nuam.css' %}">
+  <script src="{% static 'js/accesibilidad.js' %}"></script>
 </head>
 <body class="{% block clase_body %}fondo-app{% endblock %}">
+<a class="saltar" href="#contenido">Saltar al contenido</a>
 {% block cuerpo %}
   <header>
     <nav class="navbar navbar-expand-lg navbar-dark barra-nuam" aria-label="Menú principal">
       <div class="container-fluid px-3 px-lg-4">
-        <a class="navbar-brand fw-semibold" href="{% url 'core:inicio' %}">nuam · Calificaciones</a>
+        <a class="logo-nuam me-lg-4" href="{% url 'core:inicio' %}" aria-label="nuam, ir al inicio">
+          <span class="logo-punto" aria-hidden="true"></span>nuam
+        </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
                 aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">
           <span class="navbar-toggler-icon"></span>
@@ -24,7 +28,7 @@
             {% if rol == "CONSULTOR" or rol == "OPERADOR" or rol == "SUPERVISOR" %}
               <li class="nav-item"><a class="nav-link {% if seccion == 'calificaciones' %}active{% endif %}"
                  {% if seccion == 'calificaciones' %}aria-current="page"{% endif %}
-                 href="{% url 'calificaciones:mantenedor' %}">Mantenedor</a></li>
+                 href="{% url 'calificaciones:mantenedor' %}">Calificaciones</a></li>
             {% endif %}
             {% if rol == "OPERADOR" %}
               <li class="nav-item"><a class="nav-link {% if seccion == 'carga_masiva' %}active{% endif %}"
@@ -38,15 +42,20 @@
             {% endif %}
             {% if rol == "ADMINISTRADOR" %}
               <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'usuarios' %}active{% endif %}"
+                 {% if request.resolver_match.url_name == 'usuarios' %}aria-current="page"{% endif %}
                  href="{% url 'core:usuarios' %}">Usuarios</a></li>
             {% endif %}
           </ul>
           {% endwith %}
-          <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2 text-white-75 small">
-            <span>{{ user.nombre_usuario }} · {{ user.get_rol_display }} · {{ user.corredor|default:"nuam" }}</span>
+          <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2 gap-lg-3 pb-2 pb-lg-0">
+            <div class="usuario-sesion">
+              <strong>{{ user.nombre_usuario }}</strong><br>
+              {{ user.get_rol_display }}{% if user.corredor %} · {{ user.corredor }}{% endif %}
+            </div>
+            {% include "_accesibilidad.html" %}
             <form method="post" action="{% url 'core:logout' %}" class="m-0">
               {% csrf_token %}
-              <button type="submit" class="btn btn-link link-light p-0 small">Cerrar sesión</button>
+              <button type="submit" class="btn btn-sm btn-barra">Cerrar sesión</button>
             </form>
           </div>
         </div>
@@ -54,7 +63,7 @@
     </nav>
   </header>
 
-  <main id="contenido" class="container-xl py-4 px-3 px-lg-4">
+  <main id="contenido" class="container-xl py-4 px-3 px-lg-4" tabindex="-1">
     {% if messages %}
       <div aria-live="polite">
         {% for message in messages %}
@@ -69,9 +78,7 @@
   </main>
 
   <footer class="pie py-3 mt-auto">
-    <div class="container-xl px-3 px-lg-4 small">
-      nuam · Mantenedor de calificaciones tributarias · Uso exclusivo de personal autorizado. Toda la actividad queda registrada.
-    </div>
+    <div class="container-xl px-3 px-lg-4 small">Toda la actividad queda registrada.</div>
   </footer>
 {% endblock %}
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
