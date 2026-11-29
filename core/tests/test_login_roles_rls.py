@@ -16,6 +16,11 @@ class LoginTests(TestCase):
         self.assertEqual(respuesta.status_code, 200)
         self.assertEqual(usuario("alumno@inacap.cl").intentos_fallidos, 0)
 
+    def test_usuario_con_mayusculas_o_espacios_entra(self):
+        respuesta = Client().post("/login/", {"nombre_usuario": "  Alumno@Inacap.cl ",
+                                              "contrasena": settings.SEED_PASSWORD})
+        self.assertEqual(respuesta.status_code, 302)
+
     def test_error_generico(self):
         respuesta = Client().post("/login/", {"nombre_usuario": "no_existe", "contrasena": "x"})
         self.assertContains(respuesta, "Usuario o contraseña incorrectos.")

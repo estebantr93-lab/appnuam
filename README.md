@@ -302,6 +302,7 @@ tests_integracion/   pruebas de integración de punta a punta
 
 | Síntoma | Solución |
 |---|---|
+| No puedo entrar: «Usuario o contraseña incorrectos» | Use exactamente `alumno@inacap.cl` y la contraseña de `SEED_PASSWORD` en su `.env` (en `.env.example`: `cambiar_clave_prueba`). Si se equivocó 5 veces, la cuenta quedó bloqueada: reinicie con `docker compose restart app` (con Python: `python manage.py cargar_datos_prueba`), que desbloquea los usuarios de prueba y les vuelve a poner esa contraseña. |
 | `Cannot connect to the Docker daemon` o `error during connect` | Abra Docker Desktop y espere a que diga «Engine running»; luego repita el comando. |
 | Windows: Docker Desktop pide WSL 2 | Acepte instalarlo (o ejecute `wsl --install` en PowerShell como administrador) y reinicie. |
 | El contenedor `app` se detiene con `set: Illegal option -` o un `\r` en el error | El script quedó con fin de línea de Windows (clon anterior a `.gitattributes`). Vuelva a clonar el repositorio y ejecute `docker compose up --build`. |

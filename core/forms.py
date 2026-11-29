@@ -7,4 +7,5 @@ class LoginForm(forms.Form):
                                  widget=forms.PasswordInput)
 
     def clean_nombre_usuario(self):
-        return self.cleaned_data["nombre_usuario"].strip()
+        # Los usuarios se guardan en minúsculas; el teclado del celular suele poner la primera en mayúscula.
+        return self.cleaned_data["nombre_usuario"].strip().lower()
