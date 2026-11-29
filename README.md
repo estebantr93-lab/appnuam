@@ -62,6 +62,7 @@ Se ejecutan en otra terminal, en la carpeta del repositorio, con la aplicación 
 | Ver los logs de la aplicación | `docker compose logs -f app` |
 | Ejecutar las pruebas automáticas | `docker compose run --rm app python manage.py test` |
 | Volver a los datos de prueba iniciales | `docker compose run --rm -e DJANGO_DEBUG=True app python manage.py recrear_base --sin-confirmar` |
+| Generar actividad para ver el log | `docker compose run --rm app python manage.py generar_actividad_demo` |
 | Publicar de nuevo la Bolsa simulada | `docker compose run --rm app python manage.py publicar_bolsa` |
 | Detener | `docker compose down` |
 | Detener y borrar todos los datos | `docker compose down -v` |
@@ -291,6 +292,23 @@ tests_integracion/   pruebas de integración de punta a punta
 ```
 
 ## Logs
+
+### Ver el log con datos
+
+El log de auditoría se llena con las operaciones reales del corredor. Hay dos formas de verlo con datos:
+
+1. **A mano (como en la demostración):** entre como `alumno@inacap.cl` e ingrese, modifique y elimine una
+   calificación, o haga una carga masiva. Luego entre como `supervisor_a` y abra **Log**.
+2. **Automática:** ejecute `python manage.py generar_actividad_demo` (con Docker:
+   `docker compose run --rm app python manage.py generar_actividad_demo`). Hace esas mismas operaciones
+   con los servicios de la aplicación (un ingreso del ejemplo del HDU, su modificación, una eliminación,
+   la copia de una calificación de la Bolsa, una carga masiva y un acceso denegado). Entre como
+   `supervisor_a` y abra **Log**: cada fila tiene el botón «Ver antes y después».
+
+El supervisor solo ve el log de su corredor. Las acciones del administrador (reactivar o desactivar
+cuentas) quedan registradas sin corredor y no aparecen en esa pantalla.
+
+### Tipos de log
 
 - **Log de auditoría** (tabla `registro_log`): cada ingreso, modificación, eliminación, carga y acceso
   denegado, con el valor anterior y el nuevo. Lo consulta el Supervisor en la pantalla «Log».
