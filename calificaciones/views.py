@@ -82,7 +82,8 @@ def _decimales(diccionario):
 def _textos(diccionario):
     if diccionario is None:
         return None
-    return {str(n): str(v) for n, v in diccionario.items()}
+    # format(..., "f") evita la notación científica ("0E-8") que no se podría volver a leer.
+    return {str(n): format(Decimal(v), "f") for n, v in diccionario.items()}
 
 
 def _contexto_base(estado):
@@ -129,7 +130,7 @@ def modificar(request, pk):
             "secuencia": evento.secuencia_evento,
             "fecha_pago": calificacion.fecha_pago.isoformat(),
             "numero_dividendo": calificacion.numero_dividendo,
-            "valor_historico": "" if calificacion.valor_historico is None else str(calificacion.valor_historico),
+            "valor_historico": "" if calificacion.valor_historico is None else format(calificacion.valor_historico, "f"),
             "descripcion": calificacion.descripcion or "",
             "tipo_sociedad": calificacion.tipo_sociedad or "",
             "isfut": "1" if calificacion.isfut else "0",
@@ -170,7 +171,7 @@ def paso1(request):
                     "secuencia": datos["secuencia"],
                     "fecha_pago": datos["fecha_pago"].isoformat(),
                     "numero_dividendo": datos["numero_dividendo"],
-                    "valor_historico": "" if datos["valor_historico"] is None else str(datos["valor_historico"]),
+                    "valor_historico": "" if datos["valor_historico"] is None else format(datos["valor_historico"], "f"),
                     "descripcion": datos["descripcion"],
                     "tipo_sociedad": datos["tipo_sociedad"],
                     "isfut": "1" if datos["isfut"] else "0",

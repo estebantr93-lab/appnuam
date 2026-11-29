@@ -161,7 +161,8 @@ class SeguridadTests(TestCase):
         filas_carga = {f.numero_fila: f for f in carga.filas.all()}
         self.assertEqual(filas_carga[2].datos["original"]["descripcion"], "'=1+1")
         self.assertEqual(filas_carga[3].datos["original"]["descripcion"], "'@SUM(A1)")
-        self.assertIn("no existe en el mercado ACN", filas_carga[4].motivo_error)
+        self.assertEqual(filas_carga[4].motivo_error,
+                         "instrumento: use solo letras, números, punto, guion o guion bajo")
         self.assertNotIn("Traceback", filas_carga[4].motivo_error)
         with connection.cursor() as cursor:  # la tabla sigue existiendo
             cursor.execute("SELECT count(*) FROM calificacion")

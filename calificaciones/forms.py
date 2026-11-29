@@ -7,9 +7,11 @@ from django.core.exceptions import ValidationError
 
 from .calculo import COLUMNAS, OCHO_DECIMALES
 from .columnas import MERCADOS, NOMBRES_COLUMNAS, ORIGENES
+from .validadores import MENSAJE_CONTROL, MENSAJE_INSTRUMENTO, instrumento_valido, texto_libre_valido
 
 SECUENCIA_MINIMA = 10000
 MILES_CL = re.compile(r"^\d{1,3}(\.\d{3})+$")
+SOLO_NUMERO = re.compile(r"^-?\d+(\.\d+)?$")  # sin notación científica (1e3), ni NaN, ni Infinity
 
 
 def texto_a_decimal(texto, permitir_miles=True):
@@ -23,13 +25,12 @@ def texto_a_decimal(texto, permitir_miles=True):
         valor = valor.replace(",", ".")
     elif permitir_miles and MILES_CL.match(valor):
         valor = valor.replace(".", "")
+    if not SOLO_NUMERO.match(valor):
+        raise ValidationError("Ingrese un número válido.")
     try:
-        numero = Decimal(valor)
+        return Decimal(valor)
     except InvalidOperation:
         raise ValidationError("Ingrese un número válido.")
-    if not numero.is_finite():
-        raise ValidationError("Ingrese un número válido.")
-    return numero
 
 
 class _CampoNumerico(forms.Field):
@@ -87,7 +88,10 @@ class FiltrosForm(forms.Form):
     instrumento = forms.CharField(label="Instrumento", required=False, max_length=50)
 
     def clean_instrumento(self):
-        return self.cleaned_data["instrumento"].strip().upper()
+        codigo = self.cleaned_data["instrumento"].strip().upper()
+        if codigo and not instrumento_valido(codigo):
+            raise ValidationError(f"Instrumento: {MENSAJE_INSTRUMENTO}.")
+        return codigo
 
 
 class Paso1Form(forms.Form):
@@ -118,8 +122,8 @@ class Paso1Form(forms.Form):
 
     def clean_instrumento(self):
         codigo = self.cleaned_data["instrumento"].strip().upper()
-        if not re.fullmatch(r"[A-Z0-9][A-Z0-9.\-_ ]*", codigo):
-            raise ValidationError("Use letras, números, punto, guion o guion bajo.")
+        if not instrumento_valido(codigo):
+            raise ValidationError(f"{MENSAJE_INSTRUMENTO.capitalize()}.")
         return codigo
 
     def clean_secuencia(self):
@@ -139,7 +143,10 @@ class Paso1Form(forms.Form):
         return numero
 
     def clean_descripcion(self):
-        return self.cleaned_data["descripcion"].strip()
+        descripcion = self.cleaned_data["descripcion"].strip()
+        if not texto_libre_valido(descripcion):
+            raise ValidationError(f"La descripción {MENSAJE_CONTROL}.")
+        return descripcion
 
 
 def _con_columnas(clase_campo, prefijo):

@@ -19,6 +19,8 @@ from calificaciones.calculo import COLUMNAS, OCHO_DECIMALES, calcular_factores, 
 from calificaciones.columnas import CODIGO_MERCADO
 from calificaciones.models import Calificacion, EventoCapital
 from calificaciones.servicios import buscar_instrumento
+from calificaciones.validadores import (MENSAJE_CONTROL, MENSAJE_INSTRUMENTO, instrumento_valido,
+                                        texto_libre_valido)
 
 CAMPOS_BASE = ["tipo_carga", "ejercicio", "mercado", "instrumento", "fecha_pago", "secuencia",
                "numero_dividendo", "valor_historico", "descripcion"]
@@ -146,6 +148,8 @@ def _validar_campos(fila, tipo_elegido, instrumento_de):
     codigo = original["instrumento"].strip().upper()
     if not codigo:
         errores.append("instrumento: es obligatorio")
+    elif not instrumento_valido(codigo):
+        errores.append(f"instrumento: {MENSAJE_INSTRUMENTO}")
     elif mercado:
         instrumento = instrumento_de(mercado, codigo)
         if instrumento is None:
@@ -185,6 +189,8 @@ def _validar_campos(fila, tipo_elegido, instrumento_de):
     descripcion = fila[CAMPOS_BASE.index("descripcion")].strip()
     if len(descripcion) > 200:
         errores.append("descripcion: máximo 200 caracteres")
+    if not texto_libre_valido(descripcion):
+        errores.append(f"descripcion: {MENSAJE_CONTROL}")
     datos["descripcion"] = neutralizar(descripcion)[:200]
 
     es_montos = tipo_elegido == "MONTOS"

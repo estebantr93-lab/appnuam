@@ -10,9 +10,10 @@ def _a_decimal(valor):
     if valor is None or valor == "":
         return None
     try:
-        return Decimal(str(valor))
+        numero = Decimal(str(valor))
     except (InvalidOperation, ValueError):
         return None
+    return numero if numero.is_finite() else None  # "NaN" o "Infinity" escritos por el usuario
 
 
 def _con_miles(entero):
