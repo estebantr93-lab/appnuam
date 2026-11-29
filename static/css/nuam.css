@@ -15,12 +15,15 @@
   --nuam-texto-suave: #4A4A46;
   --nuam-rojo: #B42318;
   --nuam-foco: #FF6B00;
+  --nuam-superficie: #FFFFFF;   /* tarjetas, tablas, pie */
+  --nuam-encabezado-tabla: #F0F0EE;
 }
 
 body { color: var(--nuam-texto); min-height: 100vh; display: flex; flex-direction: column; }
 .fondo-app { background: var(--nuam-fondo); }
 a { color: var(--nuam-naranjo-texto); }
-a:hover { color: var(--nuam-negro); }
+a:hover { color: var(--nuam-texto); }
+.btn-link { --bs-btn-color: var(--nuam-naranjo-texto); --bs-btn-hover-color: var(--nuam-texto); --bs-btn-active-color: var(--nuam-texto); }
 .text-secondary, .subtitulo, .form-text { color: var(--nuam-texto-suave) !important; }
 
 /* Saltar al contenido */
@@ -49,27 +52,27 @@ a:hover { color: var(--nuam-negro); }
 .menu-cuenta .item-cerrar { color: var(--nuam-rojo); font-weight: 600; }
 
 /* Botón compacto de accesibilidad (pie de página) */
-.btn-acceso { border: 1px solid var(--nuam-borde); background: var(--nuam-blanco); color: var(--nuam-negro);
-  font-weight: 700; font-size: .8rem; line-height: 1; padding: .3rem .55rem; border-radius: .375rem; }
+.btn-acceso { border: 1px solid var(--nuam-borde); background: var(--nuam-superficie); color: var(--nuam-texto);
+  font-weight: 700; font-size: .8rem; line-height: 1; padding: .3rem .55rem; border-radius: .375rem; white-space: nowrap; }
 .btn-acceso:hover, .btn-acceso:focus, .btn-acceso[aria-expanded="true"] { background: var(--nuam-naranjo);
   border-color: var(--nuam-naranjo); color: var(--nuam-negro); }
 
 /* Pie */
-.pie { color: var(--nuam-texto-suave); border-top: 1px solid var(--nuam-borde); background: var(--nuam-blanco); }
+.pie { color: var(--nuam-texto-suave); border-top: 1px solid var(--nuam-borde); background: var(--nuam-superficie); }
 
 /* Botones */
 .btn-nuam { background: var(--nuam-naranjo); border-color: var(--nuam-naranjo); color: var(--nuam-negro); font-weight: 600; }
 .btn-nuam:hover, .btn-nuam:focus { background: var(--nuam-naranjo-hover); border-color: var(--nuam-naranjo-hover); color: var(--nuam-negro); }
 .btn-nuam:disabled { background: #D6D6D2; border-color: #D6D6D2; color: #55554F; }
-.btn-outline-nuam { border: 1px solid var(--nuam-negro); color: var(--nuam-negro); font-weight: 600; background: var(--nuam-blanco); }
-.btn-outline-nuam:hover, .btn-outline-nuam:focus { background: var(--nuam-negro); color: var(--nuam-blanco); }
+.btn-outline-nuam { border: 1px solid var(--nuam-texto); color: var(--nuam-texto); font-weight: 600; background: var(--nuam-superficie); }
+.btn-outline-nuam:hover, .btn-outline-nuam:focus { background: var(--nuam-texto); color: var(--nuam-superficie); }
 .btn-eliminar { background: var(--nuam-rojo); border-color: var(--nuam-rojo); color: var(--nuam-blanco); }
 .btn-eliminar:hover, .btn-eliminar:focus { background: #8F1C13; color: var(--nuam-blanco); }
 .link-eliminar { color: var(--nuam-rojo); font-weight: 600; }
 
 /* Tarjetas y títulos */
-.tarjeta { background: var(--nuam-blanco); border: 1px solid var(--nuam-borde); border-radius: .75rem; padding: 1.25rem; }
-.titulo-pagina { color: var(--nuam-negro); font-weight: 700; }
+.tarjeta { background: var(--nuam-superficie); border: 1px solid var(--nuam-borde); border-radius: .75rem; padding: 1.25rem; }
+.titulo-pagina { color: var(--nuam-texto); font-weight: 700; }
 .titulo-pagina::after { content: ""; display: block; width: 2.5rem; height: 4px; background: var(--nuam-naranjo);
   border-radius: 2px; margin-top: .35rem; }
 .form-label { font-weight: 500; }
@@ -95,11 +98,11 @@ a:hover { color: var(--nuam-negro); }
 }
 
 /* Grilla del mantenedor */
-.grilla-contenedor { overflow-x: auto; max-width: 100%; border: 1px solid var(--nuam-borde); border-radius: .75rem; background: var(--nuam-blanco); }
+.grilla-contenedor { overflow-x: auto; max-width: 100%; border: 1px solid var(--nuam-borde); border-radius: .75rem; background: var(--nuam-superficie); }
 .grilla { margin: 0; font-size: .875rem; white-space: nowrap; }
 .grilla thead th { background: var(--nuam-negro); color: var(--nuam-blanco); font-weight: 600; vertical-align: bottom; position: sticky; top: 0; }
 .grilla .num { text-align: right; font-variant-numeric: tabular-nums; }
-.grilla .fijo { position: sticky; background: var(--nuam-blanco); z-index: 1; }
+.grilla .fijo { position: sticky; background: var(--nuam-superficie); z-index: 1; }
 .grilla thead .fijo { background: var(--nuam-negro); z-index: 2; }
 .grilla .fijo-1 { left: 0; min-width: 5rem; }
 .grilla .fijo-2 { left: 5rem; min-width: 9.5rem; }
@@ -112,9 +115,9 @@ a:hover { color: var(--nuam-negro); }
 
 /* Ingreso en 3 pasos */
 .pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; list-style: none; padding: 0; }
-.pasos li { border: 1px solid var(--nuam-borde); background: var(--nuam-blanco); border-radius: .5rem; padding: .45rem .75rem; font-size: .85rem; color: var(--nuam-texto-suave); }
-.pasos li.actual { border: 2px solid var(--nuam-naranjo); background: var(--nuam-naranjo-suave); color: var(--nuam-negro); font-weight: 700; }
-.pasos li.hecho { color: var(--nuam-negro); }
+.pasos li { border: 1px solid var(--nuam-borde); background: var(--nuam-superficie); border-radius: .5rem; padding: .45rem .75rem; font-size: .85rem; color: var(--nuam-texto-suave); }
+.pasos li.actual { border: 2px solid var(--nuam-naranjo); background: var(--nuam-naranjo-suave); color: var(--nuam-texto); font-weight: 700; }
+.pasos li.hecho { color: var(--nuam-texto); }
 .pasos li.hecho::before { content: "✓ "; color: var(--nuam-naranjo-texto); }
 .dato-resumen .etiqueta { font-size: .78rem; color: var(--nuam-texto-suave); }
 .dato-resumen .valor { font-weight: 600; }
@@ -182,6 +185,49 @@ html.alto-contraste .etiqueta-origen { background: #FFFFFF; color: #000000; bord
 html.alto-contraste .grilla thead th { background: #000000; color: #FFFFFF; }
 html.alto-contraste .barra-nuam .nav-link.active, html.alto-contraste .login-titulo span { color: #FFFFFF; text-decoration: underline; }
 html.alto-contraste :focus-visible { outline: 4px solid #000000; box-shadow: 0 0 0 6px #FFFFFF; }
+
+/* Encabezados de tablas secundarias (sin la clase clara de Bootstrap, para que sigan el tema) */
+.table > thead.encabezado-tabla th { background: var(--nuam-encabezado-tabla); color: var(--nuam-texto); }
+.bloque-json { background: var(--nuam-fondo); color: var(--nuam-texto); }
+
+/* ------------------------------------------------------------------ */
+/* Modo oscuro (Bootstrap data-bs-theme="dark" + colores nuam).        */
+/* Contrastes verificados: texto #F2F2F0 sobre #1E1E1E 14,9:1; texto   */
+/* secundario #B8B8B2 8,4:1; naranjo como texto #FF8A3D 7,1:1.         */
+/* ------------------------------------------------------------------ */
+html.modo-oscuro {
+  --nuam-fondo: #161616;
+  --nuam-superficie: #1E1E1E;
+  --nuam-encabezado-tabla: #2A2A2A;
+  --nuam-borde: #3A3A38;
+  --nuam-texto: #F2F2F0;
+  --nuam-texto-suave: #B8B8B2;
+  --nuam-naranjo-texto: #FF8A3D;
+  --nuam-naranjo-suave: #3A2414;
+  --nuam-negro: #000000;
+  color-scheme: dark;
+}
+html.modo-oscuro body { background: var(--nuam-fondo); color: var(--nuam-texto); }
+html.modo-oscuro .table { --bs-table-bg: var(--nuam-superficie); --bs-table-border-color: var(--nuam-borde); --bs-table-color: var(--nuam-texto); }
+html.modo-oscuro .barra-nuam, html.modo-oscuro .login-panel-marca { background: #000000; }
+html.modo-oscuro .grilla thead th, html.modo-oscuro .grilla thead .fijo { background: #000000; }
+html.modo-oscuro .form-control, html.modo-oscuro .form-select { background-color: #262626; color: var(--nuam-texto); border-color: var(--nuam-borde); }
+html.modo-oscuro .form-control::placeholder { color: #9A9A94; }
+html.modo-oscuro .origen-BOLSA { background: #2E2E2C; color: #E8E8E4; border-color: #4A4A46; }
+html.modo-oscuro .origen-MANUAL { background: var(--nuam-naranjo-suave); color: #FFB07A; border-color: #7A4219; }
+html.modo-oscuro .origen-ARCHIVO { background: #F2F2F0; color: #111111; }
+html.modo-oscuro .suma-ok, html.modo-oscuro .tarjeta-validas { background: #12291B; color: #6EE7A0; border-color: #1F5133; }
+html.modo-oscuro .suma-error { background: #3A1614; color: #FF8A80; border-color: #6B2420; }
+html.modo-oscuro .tarjeta-validas .numero, html.modo-oscuro .texto-ok { color: #6EE7A0; }
+html.modo-oscuro .tarjeta-errores { border-color: #6B2420; }
+html.modo-oscuro .tarjeta-errores .numero, html.modo-oscuro .texto-error { color: #FF8A80; }
+html.modo-oscuro .fila-error > * { background: #2B1513 !important; }
+html.modo-oscuro .link-eliminar, html.modo-oscuro .menu-cuenta .item-cerrar { color: #FF8A80; }
+html.modo-oscuro .btn-nuam:disabled { background: #3A3A38; border-color: #3A3A38; color: #B8B8B2; }
+html.modo-oscuro .caja-factor { background: #262626; }
+
+/* Alto contraste tiene prioridad sobre el modo oscuro */
+html.alto-contraste.modo-oscuro { --nuam-superficie: #FFFFFF; --nuam-encabezado-tabla: #FFFFFF; color-scheme: light; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }

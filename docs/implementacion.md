@@ -61,6 +61,8 @@ Lineamientos estéticos y funcionales aplicados en todas las pantallas:
   naranjo de relleno va con texto negro (6,6:1), el naranjo como texto usa #B13A00 sobre blanco (6,0:1).
 - Barra superior con un solo menú de cuenta (inicial y nombre del usuario): muestra rol y corredor,
   accesos directos según el rol, el aviso de cierre por inactividad y «Cerrar sesión».
+- Botón de modo oscuro en el pie de todas las pantallas (sigue la preferencia del sistema si la persona no
+  ha elegido). Paleta oscura con contraste AA: texto #F2F2F0 sobre #1E1E1E (14,9:1) y naranjo #FF8A3D (7,1:1).
 - Opciones de accesibilidad en el pie de todas las pantallas, incluido el login (botón «Aa»): texto más grande o más pequeño,
   alto contraste, subrayar enlaces y restablecer (se recuerdan en el navegador), más el enlace
   «Saltar al contenido» y respeto a la preferencia de reducir animaciones.
