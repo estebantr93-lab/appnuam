@@ -1,0 +1,14 @@
+# Modo desarrollo: el código del repositorio se monta en el contenedor y runserver recarga solo.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+services:
+  app:
+    environment:
+      DJANGO_DEBUG: "True"
+    command: >
+      sh -c "python manage.py migrate --noinput
+      && python manage.py cargar_datos_prueba
+      && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - .:/app
+      - archivos_carga:/app/media
+      - logs_app:/app/logs

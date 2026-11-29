@@ -34,7 +34,7 @@ cuando correspondía, se corrigió el código y se agregó una prueba de regresi
 | D-09 | `python manage.py check --deploy` | Sin avisos | 4 avisos (HSTS, redirección HTTPS, cookies seguras) | En local se usa `http://`, donde esas opciones impiden entrar | Variable `DJANGO_HTTPS=True` para el servidor con certificado; queda 1 aviso opcional (HSTS preload) que se deja apagado a propósito | Corregida con observación |
 | D-10 | Ejecución de `nuam_esquema_bd.sql` en un servidor que ya tiene la app | Sin errores | `role "app_mantenedor" already exists` | Los roles son del servidor, no de cada base | Comportamiento esperado; documentado en el README. La migración crea los roles de forma idempotente | Aceptada |
 | D-11 | Revisión del protocolo de la guía | Pruebas del esquema P1 a P15 | El archivo trae P1 a P14 | El SQL entregado no incluye un caso P15 | Pendiente: el equipo debe confirmar si existe P15 en el informe | Abierta |
-| D-12 | Instalación | `docker compose up --build` levanta la app | No verificado en el entorno de desarrollo (sin Docker) | Restricción del entorno | Se verificó el mismo arranque con gunicorn y `DEBUG=False`; falta probarlo con Docker | Abierta |
+| D-12 | Instalación con Docker | `docker compose up --build` levanta la app desde un clon nuevo | Verificado el 29-11-2026: base y app arriba, migraciones y datos de prueba automáticos, login correcto, 97 pruebas en verde dentro del contenedor, modo desarrollo con recarga y `recrear_base` | Antes no se había podido probar en el entorno de desarrollo | Se probó con Docker 29; se agregó `.gitattributes` para que `docker/iniciar.sh` no quede con fin de línea CRLF al clonar en Windows (el contenedor no arrancaría) | Cerrada |
 
 ### Resultado que parece discrepancia y no lo es
 
@@ -60,7 +60,7 @@ automático del redondeo. El operador corrige el archivo (por ejemplo, subiéndo
 
 | # | Recomendación | Origen | Prioridad | Responsable sugerido |
 |---|---|---|---|---|
-| R-01 | Ejecutar `docker compose up --build` en un equipo con Docker y registrar el resultado | D-12 | Alta, antes de la EVA 3 | Diego Monsalve |
+| R-01 | Repetir `docker compose up --build` en un equipo Windows del equipo para confirmar el arranque con Docker Desktop | D-12 | Media | Diego Monsalve |
 | R-02 | Confirmar si el informe define P15 y agregarlo a `db/nuam_pruebas_bd.sql` | D-11 | Alta | Diego Monsalve y Tamara Berrios |
 | R-03 | Realizar PU-01 con tres usuarios y registrar tiempos y comentarios | Plan de pruebas | Alta | Esteban Torres |
 | R-04 | Al pasar a la nube (Azure Database for PostgreSQL + App Service), activar `DJANGO_HTTPS=True` y guardar las claves en Key Vault | D-09 | Media | Diego Monsalve |

@@ -14,18 +14,18 @@ Christian Barrera (Back End) y Esteban Torres (Front End y QA).
 
 ## 1. Requisitos
 
+**Opción recomendada (solo Docker):** no necesita instalar Python ni PostgreSQL. Todo corre en
+contenedores, así que funciona igual en Windows, macOS y Linux.
+
 | Herramienta | Versión | Comprobar |
 |---|---|---|
-| Python | 3.12 (también funciona con 3.13) | `python --version` (macOS/Linux: `python3 --version`) |
 | Docker Desktop | Reciente, con Docker Compose v2 | `docker --version` y `docker compose version` |
 | Git | Reciente | `git --version` |
 
-Docker se usa solo para levantar PostgreSQL 16. Si ya tiene PostgreSQL 16 instalado, puede usarlo
-(vea «Sin Docker» más abajo).
+**Opción alternativa (Python en el equipo):** además de lo anterior, Python 3.12 (también funciona
+con 3.13): `python --version` (macOS/Linux: `python3 --version`).
 
-## 2. Instalación paso a paso
-
-Todos los comandos se ejecutan en la carpeta del repositorio.
+## 2. Instalación con Docker (recomendada)
 
 **1. Clonar el repositorio**
 
@@ -33,6 +33,58 @@ Todos los comandos se ejecutan en la carpeta del repositorio.
 git clone https://github.com/estebantr93-lab/appnuam.git
 cd appnuam
 ```
+
+**2. Crear el archivo `.env`**
+
+- Windows: `copy .env.example .env`
+- macOS / Linux: `cp .env.example .env`
+
+Los valores de `.env.example` sirven tal cual para probar.
+
+**3. Levantar todo**
+
+```bash
+docker compose up --build
+```
+
+La primera vez tarda unos minutos (descarga las imágenes e instala las dependencias). Levanta
+PostgreSQL 16 y la aplicación, crea las tablas y carga los datos de prueba. Cuando aparezca
+`Listening at: http://0.0.0.0:8000`, abra **http://127.0.0.1:8000** e ingrese con un usuario de la
+sección 5 (por ejemplo `alumno@inacap.cl` / `cambiar_clave_prueba`).
+
+### Comandos con Docker
+
+Se ejecutan en otra terminal, en la carpeta del repositorio, con la aplicación levantada.
+
+| Para | Comando |
+|---|---|
+| Levantar en segundo plano | `docker compose up --build -d` |
+| Ver los logs de la aplicación | `docker compose logs -f app` |
+| Ejecutar las pruebas automáticas | `docker compose run --rm app python manage.py test` |
+| Volver a los datos de prueba iniciales | `docker compose run --rm -e DJANGO_DEBUG=True app python manage.py recrear_base --sin-confirmar` |
+| Publicar de nuevo la Bolsa simulada | `docker compose run --rm app python manage.py publicar_bolsa` |
+| Detener | `docker compose down` |
+| Detener y borrar todos los datos | `docker compose down -v` |
+
+Si el puerto 8000 o el 5432 ya están ocupados, cambie `APP_PORT` o `DB_PORT` en `.env` y vuelva a
+levantar.
+
+### Modo desarrollo con Docker
+
+Para programar: el código se monta en el contenedor y la aplicación se recarga sola al guardar.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+```
+
+En este modo `DEBUG=True`, así que `recrear_base` se ejecuta directo:
+`docker compose exec app python manage.py recrear_base --sin-confirmar`.
+
+## 2b. Instalación con Python (alternativa)
+
+Use esta opción si prefiere ejecutar Django en su equipo. La base sigue en Docker.
+
+**1. Clonar el repositorio y crear el `.env`** (pasos 1 y 2 de la sección anterior).
 
 **2. Crear y activar el entorno virtual**
 
@@ -56,24 +108,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-**4. Crear el archivo `.env`**
-
-Windows:
-
-```powershell
-copy .env.example .env
-```
-
-macOS / Linux:
-
-```bash
-cp .env.example .env
-```
-
-Los valores de `.env.example` sirven tal cual para desarrollo local. Si quiere, cambie las
-contraseñas (sección 3).
-
-**5. Levantar PostgreSQL 16**
+**4. Levantar PostgreSQL 16**
 
 ```bash
 docker compose up -d db
@@ -81,7 +116,7 @@ docker compose up -d db
 
 Espere unos segundos a que la base quede lista (`docker compose ps` debe mostrar `healthy`).
 
-**6. Crear las tablas**
+**5. Crear las tablas**
 
 ```bash
 python manage.py migrate
@@ -90,7 +125,7 @@ python manage.py migrate
 Ejecuta `db/nuam_esquema_bd.sql` (tablas, vista `calificacion_vigente`, roles y políticas RLS) con
 el usuario dueño de la base.
 
-**7. Cargar los datos de prueba**
+**6. Cargar los datos de prueba**
 
 ```bash
 python manage.py cargar_datos_prueba
@@ -99,23 +134,13 @@ python manage.py cargar_datos_prueba
 Crea los corredores, los usuarios de prueba, los instrumentos y publica las calificaciones de la
 Bolsa simulada. Se puede ejecutar más de una vez sin duplicar nada.
 
-**8. Levantar la aplicación**
+**7. Levantar la aplicación**
 
 ```bash
 python manage.py runserver
 ```
 
 Abra http://127.0.0.1:8000 e ingrese con un usuario de la sección 5.
-
-### Todo con Docker (aplicación y base)
-
-```bash
-docker compose up --build
-```
-
-Levanta la base y la aplicación (gunicorn, `DEBUG=False`), aplica las migraciones y carga los datos
-de prueba al iniciar. Abra http://127.0.0.1:8000. Si el puerto 8000 está ocupado, defina `APP_PORT`
-en `.env`. Para detener todo: `docker compose down` (agregue `-v` para borrar también los datos).
 
 ### Sin Docker
 
@@ -127,7 +152,7 @@ CREATE ROLE nuam_admin LOGIN SUPERUSER PASSWORD 'cambiar_admin_local';
 CREATE DATABASE nuam OWNER nuam_admin;
 ```
 
-Luego siga desde el paso 6.
+Luego siga desde el paso 5.
 
 ### Probar desde el celular
 
@@ -140,11 +165,11 @@ El computador y el celular deben estar en la misma red Wi-Fi.
    DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost,192.168.1.50
    DJANGO_CSRF_TRUSTED_ORIGINS=http://127.0.0.1:8000,http://localhost:8000,http://192.168.1.50:8000
    ```
-3. Levante la aplicación con `python manage.py runserver 0.0.0.0:8000` (con Docker, `docker compose up --build`
-   ya la deja disponible en la red).
+3. Con Docker, `docker compose up --build` ya la deja disponible en la red (si ya estaba levantada,
+   reinicie con `docker compose up -d`). Con Python, use `python manage.py runserver 0.0.0.0:8000`.
 4. En el celular abra `http://192.168.1.50:8000`.
 
-Si no carga, permita el acceso a Python (o Docker) en el firewall de Windows para redes privadas.
+Si no carga, permita el acceso a Docker (o Python) en el firewall de Windows para redes privadas.
 
 ### Recorrido de prueba
 
@@ -277,6 +302,10 @@ tests_integracion/   pruebas de integración de punta a punta
 
 | Síntoma | Solución |
 |---|---|
+| `Cannot connect to the Docker daemon` o `error during connect` | Abra Docker Desktop y espere a que diga «Engine running»; luego repita el comando. |
+| Windows: Docker Desktop pide WSL 2 | Acepte instalarlo (o ejecute `wsl --install` en PowerShell como administrador) y reinicie. |
+| El contenedor `app` se detiene con `set: Illegal option -` o un `\r` en el error | El script quedó con fin de línea de Windows (clon anterior a `.gitattributes`). Vuelva a clonar el repositorio y ejecute `docker compose up --build`. |
+| Cambié `.env` y no se nota | Reinicie: `docker compose up -d` (con cambios de contraseñas de la base: `docker compose down -v` y volver a levantar). |
 | `port is already allocated` al levantar Docker | Ya hay un PostgreSQL en el puerto 5432. Cambie `DB_PORT` en `.env` (p. ej. `5433`) y vuelva a ejecutar `docker compose up -d db`. |
 | PowerShell: «la ejecución de scripts está deshabilitada en este sistema» | Ejecute `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` y vuelva a activar `.venv`. |
 | `password authentication failed for user "nuam_admin"` | La base de Docker se creó con otra contraseña. Corrija `.env` o borre el volumen: `docker compose down -v` y vuelva a levantarla. |
