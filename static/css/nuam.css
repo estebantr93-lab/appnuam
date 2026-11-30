@@ -167,6 +167,120 @@ html.modo-oscuro .aviso-sesion.expirada { background: #3A1614; }
 .bloque-json { max-height: 18rem; }
 
 /* ------------------------------------------------------------------ */
+/* Refinamiento visual: tipografía, profundidad, ritmo y transiciones. */
+/* Va antes de accesibilidad y modo oscuro para que ellos manden.      */
+/* ------------------------------------------------------------------ */
+:root {
+  --nuam-radio: .75rem;
+  --nuam-radio-sm: .5rem;
+  --nuam-sombra: 0 1px 2px rgba(17, 17, 17, .04), 0 2px 8px rgba(17, 17, 17, .04);
+  --nuam-sombra-alta: 0 2px 4px rgba(17, 17, 17, .04), 0 12px 32px rgba(17, 17, 17, .08);
+  --nuam-borde-control: #CFCFCA;
+  --nuam-fila-alterna: #FAFAF9;
+  --nuam-transicion: 150ms cubic-bezier(.2, 0, 0, 1);
+  --bs-body-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bs-border-radius: var(--nuam-radio-sm);
+}
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+h1, h2, h3, h4, .h1, .h2, .h3, .h4, .titulo-pagina { letter-spacing: -.02em; }
+h5, h6, .h5, .h6 { letter-spacing: -.01em; font-weight: 650; }
+.titulo-pagina { font-weight: 750; }
+.subtitulo { max-width: 46rem; }
+a, .btn, .form-control, .form-select, .nav-link, .dropdown-item, .tarjeta, .pasos li {
+  transition: color var(--nuam-transicion), background-color var(--nuam-transicion),
+              border-color var(--nuam-transicion), box-shadow var(--nuam-transicion), transform var(--nuam-transicion);
+}
+
+/* Encabezado: barra con algo más de aire y pestaña activa como subrayado fino */
+.barra-nuam { border-bottom-width: 2px; padding-top: .55rem; padding-bottom: .55rem;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .04) inset; }
+.barra-nuam .nav-link { border-radius: var(--nuam-radio-sm); border-bottom: 0; position: relative; font-weight: 500; }
+.barra-nuam .nav-link:hover, .barra-nuam .nav-link:focus { background: rgba(255, 255, 255, .07); }
+.barra-nuam .nav-link.active::after { content: ""; position: absolute; left: .8rem; right: .8rem; bottom: -.62rem;
+  height: 2px; background: var(--nuam-naranjo); border-radius: 2px; }
+@media (max-width: 991.98px) { .barra-nuam .nav-link.active::after { display: none; }
+  .barra-nuam .nav-link.active { background: rgba(255, 138, 61, .12); } }
+.logo-punto { box-shadow: 0 0 0 3px rgba(255, 107, 0, .22); }
+.menu-cuenta, .menu-accesibilidad { border: 1px solid var(--nuam-borde); border-radius: var(--nuam-radio);
+  box-shadow: var(--nuam-sombra-alta); padding: .35rem; }
+.menu-cuenta .dropdown-item, .menu-accesibilidad .dropdown-item { border-radius: .4rem; }
+.dropdown-item:active { background: var(--nuam-naranjo); color: var(--nuam-negro); }
+
+/* Tarjetas con profundidad suave */
+.tarjeta { border-radius: var(--nuam-radio); box-shadow: var(--nuam-sombra); padding: 1.5rem; }
+@media (max-width: 575.98px) { .tarjeta { padding: 1.1rem; } }
+.ayuda { border-left-width: 4px; background: linear-gradient(90deg, var(--nuam-naranjo-suave), var(--nuam-superficie) 40%); }
+
+/* Formularios: etiquetas compactas, controles más altos y borde visible */
+.form-label { font-weight: 600; font-size: .875rem; margin-bottom: .35rem; }
+.form-control, .form-select { border-color: var(--nuam-borde-control); border-radius: var(--nuam-radio-sm); min-height: 2.5rem; }
+.form-control:hover:not(:focus):not(:disabled), .form-select:hover:not(:focus):not(:disabled) { border-color: #A9A9A3; }
+.form-control:focus, .form-select:focus { box-shadow: 0 0 0 .25rem rgba(255, 107, 0, .18); }
+.form-text { font-size: .8rem; }
+
+/* Botones: misma altura, radio y peso; el contorno usa borde gris y no negro pleno */
+.btn { border-radius: var(--nuam-radio-sm); font-weight: 600; padding: .5rem 1rem; }
+.btn-sm { padding: .3rem .7rem; border-radius: .4rem; }
+.btn-nuam { box-shadow: 0 1px 0 rgba(0, 0, 0, .08), inset 0 1px 0 rgba(255, 255, 255, .18); }
+.btn-nuam:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(255, 107, 0, .28); }
+.btn-nuam:active { transform: translateY(0); }
+.btn-outline-nuam { border-color: var(--nuam-borde-control); }
+.btn-outline-nuam:hover, .btn-outline-nuam:focus { border-color: var(--nuam-texto); }
+.btn-group > .btn-outline-nuam { font-weight: 500; }
+.btn-acceso { border-radius: 2rem; padding: .35rem .75rem; }
+.btn-usuario { border-radius: 2rem; padding: .2rem .8rem .2rem .25rem; font-weight: 500; }
+.btn-usuario:hover { background: rgba(255, 255, 255, .07); }
+
+/* Grilla: encabezado claro en versalitas, filas alternas y cifras alineadas */
+.grilla-contenedor { border-radius: var(--nuam-radio); box-shadow: var(--nuam-sombra); }
+.grilla thead th, .grilla thead .fijo { background: var(--nuam-encabezado-tabla); color: var(--nuam-texto-suave);
+  font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; font-weight: 700;
+  border-bottom: 1px solid var(--nuam-borde); padding-top: .75rem; padding-bottom: .75rem; }
+.grilla thead .orden:hover, .grilla thead .orden:focus { color: var(--nuam-texto); }
+.grilla thead .flecha { color: var(--nuam-naranjo-texto); }
+.grilla > :not(caption) > * > * { padding-left: .75rem; padding-right: .75rem; border-color: var(--nuam-borde); }
+.grilla tbody tr:nth-child(even) > * { background: var(--nuam-fila-alterna); }
+.grilla tbody tr:last-child > * { border-bottom: 0; }
+.etiqueta-origen { letter-spacing: .01em; }
+.table > thead.encabezado-tabla th { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--nuam-texto-suave); }
+
+/* Pasos del ingreso: número en círculo y conector */
+.pasos { counter-reset: none; gap: .75rem; }
+.pasos li { display: flex; align-items: center; gap: .6rem; padding: .6rem .85rem; border-radius: var(--nuam-radio);
+  box-shadow: var(--nuam-sombra); }
+.pasos .paso-num { width: 1.6rem; height: 1.6rem; border-radius: 50%; flex-shrink: 0; display: inline-flex;
+  align-items: center; justify-content: center; font-size: .8rem; font-weight: 700;
+  background: var(--nuam-fondo); color: var(--nuam-texto-suave); border: 1px solid var(--nuam-borde); }
+.pasos li.actual .paso-num { background: var(--nuam-naranjo); border-color: var(--nuam-naranjo); color: var(--nuam-negro); }
+.pasos li.hecho::before { content: none; }
+.pasos li.hecho .paso-num { background: var(--nuam-negro); border-color: var(--nuam-negro); color: transparent; position: relative; }
+.pasos li.hecho .paso-num::after { content: "✓"; position: absolute; inset: 0; display: flex; align-items: center;
+  justify-content: center; color: var(--nuam-blanco); }
+@media (max-width: 575.98px) { .pasos li { flex-direction: column; text-align: center; gap: .3rem; font-size: .75rem; padding: .5rem; } }
+
+/* Indicadores de carga masiva */
+.tarjeta-numero .numero { font-size: 2rem; font-weight: 750; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+
+/* Login: panel de marca con textura sutil y tarjeta elevada */
+.login-panel-marca { position: relative; overflow: hidden; isolation: isolate; }
+.login-panel-marca::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40rem 28rem at 110% 110%, rgba(255, 107, 0, .28), transparent 60%),
+    radial-gradient(24rem 18rem at -10% -10%, rgba(255, 107, 0, .10), transparent 60%),
+    linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
+    linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem; }
+.login-titulo { letter-spacing: -.03em; line-height: 1.1; font-weight: 750; }
+.login-tarjeta { box-shadow: var(--nuam-sombra-alta); border-radius: 1rem; padding: 2.25rem; }
+.login-tarjeta .btn-nuam { padding-top: .65rem; padding-bottom: .65rem; }
+@media (min-width: 992px) { .login-titulo { font-size: 2.6rem; } .login-panel-marca { padding: 4rem; } }
+
+/* Pie */
+.pie { font-size: .85rem; }
+
+/* Alertas de Bootstrap con el mismo radio */
+.alert { border-radius: var(--nuam-radio); }
+
+/* ------------------------------------------------------------------ */
 /* Accesibilidad                                                       */
 /* ------------------------------------------------------------------ */
 :focus-visible { outline: 3px solid var(--nuam-foco); outline-offset: 2px; }
@@ -199,7 +313,11 @@ html.alto-contraste a { text-decoration: underline; font-weight: 600; }
 html.alto-contraste .btn-nuam { background: #000000; border-color: #000000; color: #FFFFFF; }
 html.alto-contraste .btn-nuam:disabled { background: #FFFFFF; color: #000000; border: 2px dashed #000000; }
 html.alto-contraste .etiqueta-origen { background: #FFFFFF; color: #000000; border: 2px solid #000000; }
-html.alto-contraste .grilla thead th { background: #000000; color: #FFFFFF; }
+html.alto-contraste .grilla thead th, html.alto-contraste .grilla thead .fijo { background: #000000; color: #FFFFFF; }
+html.alto-contraste .grilla tbody tr > * { background: #FFFFFF; }
+html.alto-contraste { --nuam-borde-control: #000000; --nuam-sombra: none; --nuam-sombra-alta: none; }
+html.alto-contraste .login-panel-marca::before, html.alto-contraste .ayuda { background: none; }
+html.alto-contraste .ayuda { background: #FFFFFF; }
 html.alto-contraste .barra-nuam .nav-link.active, html.alto-contraste .login-titulo span { color: #FFFFFF; text-decoration: underline; }
 html.alto-contraste :focus-visible { outline: 4px solid #000000; box-shadow: 0 0 0 6px #FFFFFF; }
 
@@ -230,12 +348,19 @@ html.modo-oscuro {
   --nuam-naranjo-texto: #FF8A3D;
   --nuam-naranjo-suave: #3A2414;
   --nuam-negro: #000000;
+  --nuam-borde-control: #4A4A46;
+  --nuam-fila-alterna: #222221;
+  --nuam-sombra: 0 1px 2px rgba(0, 0, 0, .3);
+  --nuam-sombra-alta: 0 12px 32px rgba(0, 0, 0, .5);
   color-scheme: dark;
 }
 html.modo-oscuro body { background: var(--nuam-fondo); color: var(--nuam-texto); }
 html.modo-oscuro .table { --bs-table-bg: var(--nuam-superficie); --bs-table-border-color: var(--nuam-borde); --bs-table-color: var(--nuam-texto); }
 html.modo-oscuro .barra-nuam, html.modo-oscuro .login-panel-marca { background: #000000; }
-html.modo-oscuro .grilla thead th, html.modo-oscuro .grilla thead .fijo { background: #000000; }
+html.modo-oscuro .grilla thead th, html.modo-oscuro .grilla thead .fijo { background: var(--nuam-encabezado-tabla); }
+html.modo-oscuro .pasos li.hecho .paso-num { background: #F2F2F0; border-color: #F2F2F0; }
+html.modo-oscuro .pasos li.hecho .paso-num::after { color: #111111; }
+html.modo-oscuro .form-control:hover:not(:focus):not(:disabled), html.modo-oscuro .form-select:hover:not(:focus):not(:disabled) { border-color: #6A6A64; }
 html.modo-oscuro .form-control, html.modo-oscuro .form-select { background-color: #262626; color: var(--nuam-texto); border-color: var(--nuam-borde); }
 html.modo-oscuro .form-control::placeholder { color: #9A9A94; }
 html.modo-oscuro .origen-BOLSA { background: #2E2E2C; color: #E8E8E4; border-color: #4A4A46; }
